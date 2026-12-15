@@ -11,26 +11,36 @@
       background: #0f1116; color: #f3f4f6; overflow: hidden;
     }
 
-    /* 첫 진입 전체화면 로그인 게이트 */
+    /* 첫 진입 전체화면 로그인 + 서비스 안내 게이트 */
     .login-gate {
       position: fixed; inset: 0; z-index: 100;
-      background: radial-gradient(circle at top, #1b2232 0%, #0b0d12 75%);
-      display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: radial-gradient(circle at top, #1b2232 0%, #0b0d12 80%);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+      overflow-y: auto;
     }
     .login-card {
-      width: 100%; max-width: 390px; background: #161b25;
-      border: 1px solid rgba(251, 191, 36, 0.25); border-radius: 18px;
-      padding: 24px 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto;
+      background: #161b25; border: 1px solid rgba(251, 191, 36, 0.28);
+      border-radius: 18px; padding: 22px 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.65);
     }
-    .login-logo { font-size: 22px; font-weight: 900; color: #fbbf24; letter-spacing: -0.5px; }
-    .login-sub { font-size: 13px; color: #9ca3af; margin-top: 6px; line-height: 1.5; }
-    .login-card label { display: block; font-size: 12px; color: #d1d5db; margin: 14px 0 5px; font-weight: 600; }
+    .login-logo { font-size: 21px; font-weight: 900; color: #fbbf24; letter-spacing: -0.5px; }
+    .guide-box {
+      margin-top: 12px; padding: 13px 14px; border-radius: 12px;
+      background: #10141d; border: 1px solid rgba(255,255,255,0.08);
+      font-size: 12.5px; line-height: 1.6; color: #d1d5db;
+    }
+    .guide-box h4 { color: #fbbf24; font-size: 13px; margin: 9px 0 4px; }
+    .guide-box ol { padding-left: 18px; margin-bottom: 8px; }
+    .guide-box li { margin-bottom: 2px; }
+    .guide-note { color: #9ca3af; font-size: 11.5px; margin-top: 6px; }
+
+    .login-card label { display: block; font-size: 12px; color: #d1d5db; margin: 12px 0 5px; font-weight: 600; }
     .login-card input {
-      width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #374151;
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #374151;
       background: #0f131a; color: #fff; font-size: 14px;
     }
     .login-card input:focus { outline: none; border-color: #fbbf24; }
-    .login-hint { font-size: 11px; color: #9ca3af; margin-top: 10px; line-height: 1.45; }
+    .login-hint { font-size: 11px; color: #9ca3af; margin-top: 9px; line-height: 1.45; }
 
     .topbar {
       position: fixed; top: 12px; left: 12px; right: 12px; z-index: 25;
@@ -38,15 +48,17 @@
       padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.1);
       display: flex; flex-direction: column; gap: 8px;
     }
-    .top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .top-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
     .brand { font-weight: 800; font-size: 16px; color: #fbbf24; letter-spacing: -0.4px; }
-    .brand span { font-size: 11px; color: #9ca3af; font-weight: 500; margin-left: 6px; }
-    .nav-tabs { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+    .brand span { font-size: 11px; color: #9ca3af; font-weight: 500; margin-left: 5px; }
+    .nav-tabs { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
     .nav-tab {
-      padding: 6px 10px; border-radius: 8px; border: 1px solid #2d3545;
-      background: #181d27; color: #9ca3af; font-size: 12px; font-weight: 700; cursor: pointer;
+      padding: 5px 9px; border-radius: 8px; border: 1px solid #2d3545;
+      background: #181d27; color: #9ca3af; font-size: 11.5px; font-weight: 700; cursor: pointer;
     }
     .nav-tab.active { background: #fbbf24; color: #111827; border-color: #fbbf24; }
+    .nav-tab.admin-tab { border-color: #ef4444; color: #fca5a5; }
+    .nav-tab.admin-tab.active { background: #ef4444; color: #fff; border-color: #ef4444; }
 
     .search-row { display: flex; gap: 6px; }
     .search-row input {
@@ -60,6 +72,8 @@
     .btn-primary { background: #fbbf24; color: #111827; }
     .btn-secondary { background: #2d3545; color: #f3f4f6; }
     .btn-outline { background: transparent; border: 1px solid #fbbf24; color: #fbbf24; }
+    .btn-approve { background: #10b981; color: #052e16; }
+    .btn-reject { background: #ef4444; color: #fff; }
 
     #map { width: 100vw; height: 100vh; }
 
@@ -112,10 +126,10 @@
 
     .overlay-view {
       display: none; position: fixed; inset: 0; z-index: 22;
-      background: #0f1116; padding: 102px 14px 20px; overflow-y: auto;
+      background: #0f1116; padding: 98px 14px 24px; overflow-y: auto;
     }
     .overlay-container { max-width: 640px; margin: 0 auto; }
-    .overlay-header { margin-bottom: 14px; }
+    .overlay-header { margin-bottom: 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .overlay-header h2 { font-size: 19px; color: #fbbf24; margin-bottom: 4px; }
     .overlay-header p { font-size: 12px; color: #9ca3af; }
 
@@ -133,6 +147,22 @@
     .rank-title { font-weight: 700; font-size: 15px; }
     .rank-reason { font-size: 12px; color: #d1d5db; margin-top: 3px; }
     .rank-meta { font-size: 11px; color: #fbbf24; margin-top: 4px; }
+
+    /* 게시판 카드 */
+    .board-card {
+      padding: 14px; border-radius: 12px; background: #181d27;
+      border: 1px solid rgba(255,255,255,0.08); margin-bottom: 10px;
+    }
+    .board-card.notice {
+      border-color: rgba(251, 191, 36, 0.45); background: #1c202b;
+    }
+    .board-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 11px; color: #9ca3af; }
+    .board-tag { padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 11px; }
+    .board-tag-공지 { background: rgba(251, 191, 36, 0.2); color: #fbbf24; }
+    .board-tag-불편사항 { background: #262f3f; color: #e5e7eb; }
+    .board-tag-답변 { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .board-title { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+    .board-body { font-size: 12.5px; line-height: 1.6; color: #d1d5db; white-space: pre-line; }
 
     .reviewer-search-bar { display: flex; gap: 6px; margin-bottom: 12px; }
     .reviewer-search-bar input {
@@ -157,7 +187,7 @@
     }
     .modal h3 { font-size: 17px; color: #fbbf24; margin-bottom: 4px; }
     .modal label { display: block; font-size: 12px; color: #d1d5db; margin: 12px 0 5px; font-weight: 600; }
-    .modal input {
+    .modal input, .modal select, .modal textarea {
       width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid #374151;
       background: #101319; color: #fff; font-size: 13px;
     }
@@ -184,19 +214,37 @@
   <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=229c4c568ad76f7890e9dad4db354163&libraries=services&autoload=false"></script>
 </head>
 <body>
-  <!-- 첫 진입 프로필 로그인 게이트 -->
+  <!-- 첫 진입 전체화면 로그인 + 서비스 소개 게이트 -->
   <div class="login-gate" id="loginGate">
     <div class="login-card">
       <div class="login-logo">텐슐랭 가이드</div>
-      <div class="login-sub">경상대 영수증 인증 맛집 지도입니다.<br/>닉네임과 4자리 PIN으로 로그인 후 이용해 주세요.</div>
+      <div class="guide-box">
+        <p>
+          안녕하세요 <b>텐슐랭 가이드</b>입니다.<br/>
+          텐슐랭 가이드는 영수증 리뷰 이벤트와 같은 무분별한 리뷰를 막아 보다 신뢰도 높은 리뷰를 확보하기 위해 만들어졌습니다.<br/>
+          누구나 참여할 수 있지만 매달 새롭게 선정되는 <b>'이달의 리뷰어'</b>와 리뷰의 수에 따른 등급 시스템으로 신뢰도 있는 리뷰를 제공합니다.
+        </p>
+        <h4>사용 방법</h4>
+        <ol>
+          <li>리뷰를 진행할 식당을 검색한다.</li>
+          <li>1~5까지의 별점과 간단한 한줄평으로 리뷰를 작성한다.</li>
+          <li>해당 식당에 방문했다는 인증용 사진을 제출한다. (ex 음식사진, 영수증 사진, 식당 사진 등)</li>
+        </ol>
+        <p class="guide-note">
+          • 위 방법과 같이 리뷰를 작성 완료했다면 운영자의 승인 이후 리뷰가 등록됩니다.<br/>
+          • 영수증 리뷰와 같은 이벤트성 리뷰 방지를 위해 리뷰 등록은 <b>최소 2시간에서 최대 24시간 이후</b> 등록됩니다.<br/>
+          • 리뷰의 평점으로 <b>이달의 Top 10 식당</b>이 선정되며, 선정 기준은 <b>이달의 리뷰어의 리뷰만</b>을 기준으로 선정됩니다.<br/>
+          • 불편사항이 있을 시 상단 <b>게시판</b>을 이용해 주세요.
+        </p>
+      </div>
+
       <label>닉네임</label>
       <input id="gateNickInput" type="text" maxlength="20" placeholder="사용할 닉네임 입력 (예: 김열)" />
       <label>PIN 번호 (숫자 4자리)</label>
       <input id="gatePinInput" type="password" inputmode="numeric" maxlength="4" placeholder="4자리 숫자 (예: 1234)" />
-      <button class="btn btn-primary" id="gateLoginBtn" style="width:100%; margin-top:16px; padding:11px; font-size:14px;">로그인하고 시작하기</button>
+      <button class="btn btn-primary" id="gateLoginBtn" style="width:100%; margin-top:15px; padding:11px; font-size:14px;">로그인하고 시작하기</button>
       <div class="login-hint">
-        • 처음 로그인하면 이후 리뷰 작성 시 닉네임이 자동 적용됩니다.<br/>
-        • 한 번 로그인하면 이 기기에서 자동 로그인됩니다.
+        • 처음 로그인하면 이후 리뷰 작성 시 닉네임이 자동 적용됩니다. (운영자 접속: 닉네임 <b>운영자</b> + 운영자 PIN)
       </div>
     </div>
   </div>
@@ -205,10 +253,12 @@
     <div class="top-row">
       <div class="brand">텐슐랭 <span>경상대 신뢰 리뷰</span></div>
       <div class="nav-tabs">
-        <button class="nav-tab active" id="tabMapBtn">지도 탐색</button>
-        <button class="nav-tab" id="tabTopBtn">이달의 TOP 10</button>
-        <button class="nav-tab" id="tabReviewerBtn">리뷰어 검색</button>
-        <button class="btn btn-outline" id="logoutBtn" style="padding:5px 9px; font-size:11px;">로그아웃</button>
+        <button class="nav-tab active" id="tabMapBtn">지도</button>
+        <button class="nav-tab" id="tabTopBtn">TOP 10</button>
+        <button class="nav-tab" id="tabReviewerBtn">리뷰어</button>
+        <button class="nav-tab" id="tabBoardBtn">게시판</button>
+        <button class="nav-tab admin-tab" id="tabAdminBtn" style="display:none;">운영자 관리</button>
+        <button class="btn btn-outline" id="logoutBtn" style="padding:5px 8px; font-size:11px;">로그아웃</button>
       </div>
     </div>
     <div class="search-row" id="searchBarRow">
@@ -232,8 +282,10 @@
   <div class="overlay-view" id="top10View">
     <div class="overlay-container">
       <div class="overlay-header">
-        <h2 id="top10Title">이달의 텐슐랭 TOP 10</h2>
-        <p>매달 선정된 텐슐랭 리뷰어의 영수증 인증 리뷰만으로 선정됩니다.</p>
+        <div>
+          <h2 id="top10Title">이달의 텐슐랭 TOP 10</h2>
+          <p>매달 선정된 이달의 리뷰어 평점만을 기준으로 선정됩니다.</p>
+        </div>
       </div>
       <div id="top10List"></div>
     </div>
@@ -243,8 +295,10 @@
   <div class="overlay-view" id="reviewerView">
     <div class="overlay-container">
       <div class="overlay-header">
-        <h2>리뷰어별 한줄평 모아보기</h2>
-        <p>닉네임으로 검색하거나 뱃지를 누르면 해당 작성자의 승인된 리뷰를 한 번에 볼 수 있습니다.</p>
+        <div>
+          <h2>리뷰어별 한줄평 모아보기</h2>
+          <p>닉네임으로 검색하거나 뱃지를 누르면 해당 작성자의 승인된 리뷰를 한 번에 볼 수 있습니다.</p>
+        </div>
       </div>
       <div class="reviewer-search-bar">
         <input id="reviewerSearchInput" type="text" placeholder="리뷰어 닉네임 입력 (예: 김열)" />
@@ -253,6 +307,34 @@
       <div class="chip-list" id="activeReviewerChips"></div>
       <div id="reviewerResultSummary" style="font-size:12px; color:#fbbf24; font-weight:700; margin-bottom:8px;"></div>
       <div id="reviewerReviewList"></div>
+    </div>
+  </div>
+
+  <!-- 공지 & 불편사항 게시판 뷰 -->
+  <div class="overlay-view" id="boardView">
+    <div class="overlay-container">
+      <div class="overlay-header">
+        <div>
+          <h2>텐슐랭 공지 및 불편사항 게시판</h2>
+          <p>이용 안내 공지 확인 및 앱 이용 중 불편사항·건의사항을 남겨주세요.</p>
+        </div>
+        <button class="btn btn-primary" id="openBoardWriteBtn">+ 글쓰기</button>
+      </div>
+      <div id="boardPostList"></div>
+    </div>
+  </div>
+
+  <!-- 운영자 전용 검수 관리 뷰 -->
+  <div class="overlay-view" id="adminView">
+    <div class="overlay-container">
+      <div class="overlay-header">
+        <div>
+          <h2 style="color:#fca5a5;">운영자 전용 리뷰 검수 관리</h2>
+          <p>승인 대기 중인 리뷰의 방문 인증 사진을 확인하고 승인 또는 반려 처리합니다.</p>
+        </div>
+        <button class="btn btn-secondary" id="refreshAdminBtn">새로고침</button>
+      </div>
+      <div id="adminPendingList"></div>
     </div>
   </div>
 
@@ -274,12 +356,12 @@
     </div>
   </div>
 
-  <!-- 리뷰 & 영수증 제출 모달 (별점 · 한줄평 · 영수증만 입력) -->
+  <!-- 리뷰 & 방문 인증 사진 제출 모달 -->
   <div id="writeModal" class="modal-backdrop">
     <div class="modal">
-      <h3 id="writePlaceTitle">한줄평 및 영수증 제출</h3>
+      <h3 id="writePlaceTitle">한줄평 및 방문 인증 제출</h3>
       <p style="font-size:12px; color:#9ca3af; line-height:1.45; margin-top:4px;">
-        영수증·결제내역 인증 후 운영자 승인 시 공개됩니다. 카드번호·개인정보는 가리고 올려주세요.
+        운영자 승인 후 최소 2시간~최대 24시간 내 등록됩니다. 카드번호·개인정보는 가리고 올려주세요.
       </p>
 
       <label>별점 (1~5점)</label>
@@ -292,9 +374,9 @@
       </div>
 
       <label>한줄평</label>
-      <input id="reviewComment" type="text" maxlength="120" placeholder="한 줄로 핵심만 남겨주세요 (예: 국물 깊고 고기 양 충분함)" />
+      <input id="reviewComment" type="text" maxlength="120" placeholder="간단한 한줄평을 남겨주세요" />
 
-      <label>영수증 또는 결제내역 사진 (필수)</label>
+      <label>방문 인증용 사진 (음식, 영수증, 식당 사진 등 필수)</label>
       <input id="receiptFile" type="file" accept="image/*" />
 
       <div class="modal-actions">
@@ -304,9 +386,32 @@
     </div>
   </div>
 
+  <!-- 게시판 글쓰기 모달 -->
+  <div id="boardModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 id="boardModalTitle">불편사항 / 건의 등록</h3>
+      <div id="adminPostTypeRow" style="display:none;">
+        <label>게시글 구분 (운영자 전용)</label>
+        <select id="boardPostType">
+          <option value="공지">공지</option>
+          <option value="답변">답변</option>
+          <option value="불편사항">불편사항</option>
+        </select>
+      </div>
+      <label>제목</label>
+      <input id="boardTitleInput" type="text" maxlength="60" placeholder="제목을 입력해 주세요" />
+      <label>내용</label>
+      <textarea id="boardContentInput" rows="4" placeholder="불편사항이나 문의 내용을 적어주세요"></textarea>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="closeBoardModalBtn">취소</button>
+        <button class="btn btn-primary" id="submitBoardBtn">등록하기</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyS1cEe2iXDNDa-fNGqJQVN8XuBbh402X7hnAK0KXlXYVy4NxjHc3HvPnmM1eOLWJmvtg/exec";
-    const PROFILE_STORAGE_KEY = "tenschelin_profile_v2";
+    const PROFILE_STORAGE_KEY = "tenschelin_profile_v3";
 
     const GNU_CENTER = { lat: 35.1538, lng: 128.0985 };
     let map, ps, infowindow;
@@ -316,8 +421,31 @@
     let selectedRating = 5;
 
     let allReviews = [];
+    let pendingReviews = [];
     let reviewsByPlace = {};
     let top10Data = [];
+    let boardPosts = [];
+
+    const DEFAULT_NOTICE = {
+      post_id: "NOTICE-DEFAULT",
+      type: "공지",
+      author: "운영자",
+      title: "텐슐랭 가이드 이용 안내 및 선정 기준",
+      content: `안녕하세요 텐슐랭 가이드입니다.
+텐슐랭 가이드는 영수증 리뷰 이벤트와 같은 무분별한 리뷰를 막아 보다 신뢰도 높은 리뷰를 확보하기 위해 만들어졌습니다.
+누구나 참여할 수 있지만 매달 새롭게 선정되는 '이달의 리뷰어'와 리뷰의 수에 따른 등급 시스템으로 신뢰도 있는 리뷰를 제공합니다.
+
+[사용 방법]
+1. 리뷰를 진행할 식당을 검색한다.
+2. 1~5까지의 별점과 간단한 한줄평으로 리뷰를 작성한다.
+3. 해당 식당에 방문했다는 인증용 사진을 제출한다. (ex 음식사진, 영수증 사진, 식당 사진 등)
+
+위 방법과 같이 리뷰를 작성 완료했다면 운영자의 승인 이후 리뷰가 등록됩니다.
+영수증 리뷰와 같은 이벤트성 리뷰 방지를 위해 리뷰 등록은 최소 2시간에서 최대 24시간 이후 등록됩니다.
+또한 리뷰의 평점으로 이달의 Top 10 식당이 선정됩니다. 선정 기준은 이달의 리뷰어의 리뷰만을 기준으로 선정됩니다.
+불편사항이 있을 시 게시판을 이용해주세요.`,
+      created_at: "2026-12-16"
+    };
 
     function getProfile() {
       try {
@@ -328,8 +456,8 @@
       }
     }
 
-    function saveProfile(nickname, pin) {
-      const profile = { nickname: nickname.trim(), pin: String(pin).trim() };
+    function saveProfile(nickname, pin, isAdmin = false) {
+      const profile = { nickname: nickname.trim(), pin: String(pin).trim(), isAdmin: Boolean(isAdmin) };
       localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
       applyAuthGateState();
       return profile;
@@ -344,12 +472,15 @@
       const profile = getProfile();
       const gate = document.getElementById("loginGate");
       const logoutBtn = document.getElementById("logoutBtn");
+      const adminTab = document.getElementById("tabAdminBtn");
 
       if (profile && profile.nickname) {
         gate.style.display = "none";
         logoutBtn.textContent = `${profile.nickname} · 로그아웃`;
+        adminTab.style.display = profile.isAdmin ? "inline-block" : "none";
       } else {
         gate.style.display = "flex";
+        adminTab.style.display = "none";
       }
     }
 
@@ -394,20 +525,25 @@
         const json = await res.json();
         if (json.ok) {
           allReviews = json.reviews || [];
+          pendingReviews = json.pendingReviews || [];
           reviewsByPlace = {};
           allReviews.forEach(r => {
             if (!reviewsByPlace[r.place_id]) reviewsByPlace[r.place_id] = [];
             reviewsByPlace[r.place_id].push(r);
           });
           top10Data = json.top10 || [];
+          boardPosts = json.posts || [];
           statusEl.textContent = `인증 리뷰 ${allReviews.length}건 반영됨`;
           renderTop10();
           renderReviewerChips();
           renderReviewerSearch("");
+          renderBoard();
+          renderAdminPanel();
         }
       } catch (e) {
         statusEl.textContent = "시트 연동 대기 중";
         renderTop10();
+        renderBoard();
       }
     }
 
@@ -499,7 +635,7 @@
             <div class="place-name">
               ${place.place_name}
               ${stats.hasMonthlyReviewer ? `<span class="badge-tier-텐슐랭">이달의 리뷰어 픽</span>` : ""}
-              ${isCert ? `<span class="badge-cert">영수증 인증${ratingBadge}</span>` : ""}
+              ${isCert ? `<span class="badge-cert">방문 인증${ratingBadge}</span>` : ""}
               <span class="badge-count">리뷰 ${stats.count}개</span>
             </div>
             <div class="place-sub">${place.category_name.split(">").pop().trim()} · ${place.road_address_name || place.address_name}</div>
@@ -525,7 +661,7 @@
         `${place.category_name.split(">").pop().trim()} · ${place.road_address_name || place.address_name}`;
       document.getElementById("detailStats").textContent = stats.count > 0
         ? `인증 리뷰 ${stats.count}건${ratingText} (작성자 뱃지 클릭 시 전체 리뷰 조회)`
-        : "아직 공개된 영수증 인증 리뷰가 없습니다.";
+        : "아직 공개된 인증 리뷰가 없습니다.";
 
       const listEl = document.getElementById("detailReviewList");
       if (stats.count === 0) {
@@ -681,13 +817,95 @@
       renderReviewerSearch(nickname);
     }
 
+    function renderBoard() {
+      const container = document.getElementById("boardPostList");
+      const list = boardPosts.length > 0 ? boardPosts : [DEFAULT_NOTICE];
+      const notices = list.filter(p => p.type === "공지");
+      const others = list.filter(p => p.type !== "공지").reverse();
+      const ordered = [...notices, ...others];
+
+      container.innerHTML = ordered.map(p => {
+        const tagClass = ["공지", "불편사항", "답변"].includes(p.type) ? p.type : "불편사항";
+        return `
+          <div class="board-card ${p.type === "공지" ? "notice" : ""}">
+            <div class="board-top">
+              <div><span class="board-tag board-tag-${tagClass}">${escapeHtml(p.type)}</span> · ${escapeHtml(p.author)}</div>
+              <span>${escapeHtml(p.created_at || "")}</span>
+            </div>
+            <div class="board-title">${escapeHtml(p.title)}</div>
+            <div class="board-body">${escapeHtml(p.content)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAdminPanel() {
+      const container = document.getElementById("adminPendingList");
+      if (!pendingReviews || pendingReviews.length === 0) {
+        container.innerHTML = `<div class="board-card" style="color:#9ca3af; font-size:13px;">현재 승인 대기 중인 리뷰가 없습니다.</div>`;
+        return;
+      }
+
+      container.innerHTML = pendingReviews.map(r => `
+        <div class="board-card">
+          <div class="board-top">
+            <div><strong style="color:#fbbf24; font-size:14px;">${escapeHtml(r.place_name)}</strong> · 작성자: <b>${escapeHtml(r.reviewer_display)}</b></div>
+            <span>${escapeHtml(r.created_at)}</span>
+          </div>
+          <div class="board-body" style="margin-bottom:8px;">${escapeHtml(r.comment)}</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            ${r.receipt_url
+              ? `<a href="${escapeHtml(r.receipt_url)}" target="_blank" style="color:#60a5fa; font-size:12px; font-weight:700;">[방문 인증 사진 열기]</a>`
+              : `<span style="color:#9ca3af; font-size:12px;">첨부 사진 없음</span>`}
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-approve" data-mod-id="${escapeHtml(r.review_id)}" data-mod-status="승인">승인</button>
+              <button class="btn btn-reject" data-mod-id="${escapeHtml(r.review_id)}" data-mod-status="반려">반려</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      container.querySelectorAll("[data-mod-id]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const profile = getProfile();
+          if (!profile || !profile.isAdmin) return;
+          const reviewId = btn.getAttribute("data-mod-id");
+          const status = btn.getAttribute("data-mod-status");
+          btn.disabled = true;
+
+          try {
+            await fetch(APPS_SCRIPT_URL, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                action: "moderate_review",
+                admin_pin: profile.pin,
+                review_id: reviewId,
+                status
+              })
+            });
+            alert(`리뷰가 [${status}] 처리되었습니다.`);
+            await loadSheetData();
+          } catch (err) {
+            alert("처리 중 오류: " + err);
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+
     function switchTab(tab) {
       document.getElementById("tabMapBtn").classList.toggle("active", tab === "map");
       document.getElementById("tabTopBtn").classList.toggle("active", tab === "top");
       document.getElementById("tabReviewerBtn").classList.toggle("active", tab === "reviewer");
+      document.getElementById("tabBoardBtn").classList.toggle("active", tab === "board");
+      document.getElementById("tabAdminBtn").classList.toggle("active", tab === "admin");
 
       document.getElementById("top10View").style.display = tab === "top" ? "block" : "none";
       document.getElementById("reviewerView").style.display = tab === "reviewer" ? "block" : "none";
+      document.getElementById("boardView").style.display = tab === "board" ? "block" : "none";
+      document.getElementById("adminView").style.display = tab === "admin" ? "block" : "none";
       document.getElementById("searchBarRow").style.display = tab === "map" ? "flex" : "none";
       document.getElementById("bottomPanel").style.display = tab === "map" ? "block" : "none";
     }
@@ -725,7 +943,7 @@
       });
     });
 
-    // 로그인 게이트 처리 (시트 Reviewers 탭에도 자동 등록)
+    // 로그인 게이트 처리 (운영자 / 일반 리뷰어 구분)
     document.getElementById("gateLoginBtn").addEventListener("click", async () => {
       const nick = document.getElementById("gateNickInput").value.trim();
       const pin = document.getElementById("gatePinInput").value.trim();
@@ -749,9 +967,13 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({ action: "login", nickname: nick, pin })
         });
-        saveProfile(nick, pin);
+        const isAdmin = nick === "운영자";
+        saveProfile(nick, pin, isAdmin);
+        if (isAdmin) {
+          await loadSheetData();
+        }
       } catch (err) {
-        saveProfile(nick, pin);
+        saveProfile(nick, pin, nick === "운영자");
       } finally {
         btn.disabled = false;
         btn.textContent = "로그인하고 시작하기";
@@ -764,12 +986,11 @@
       document.getElementById("gatePinInput").value = "";
     });
 
-    // 리뷰 제출 (로그인한 닉네임 자동 전송)
+    // 리뷰 제출
     document.getElementById("submitReviewBtn").addEventListener("click", async () => {
       if (!selectedPlace) return;
       const profile = getProfile();
       if (!profile || !profile.nickname) {
-        alert("로그인이 필요합니다.");
         applyAuthGateState();
         return;
       }
@@ -782,7 +1003,7 @@
         return;
       }
       if (!fileInput.files || fileInput.files.length === 0) {
-        alert("영수증 또는 결제내역 사진을 첨부해 주세요.");
+        alert("방문 인증용 사진을 첨부해 주세요.");
         return;
       }
 
@@ -818,7 +1039,7 @@
           body: JSON.stringify(payload)
         });
 
-        alert("제출 완료! 영수증 인증 및 운영자 승인 후 지도에 반영됩니다.");
+        alert("제출 완료! 운영자 승인 후 최소 2시간~최대 24시간 내 지도에 반영됩니다.");
         document.getElementById("writeModal").style.display = "none";
         document.getElementById("reviewComment").value = "";
         fileInput.value = "";
@@ -827,6 +1048,60 @@
       } finally {
         btn.disabled = false;
         btn.textContent = "제출(검수대기)";
+      }
+    });
+
+    // 게시판 글쓰기 모달
+    document.getElementById("openBoardWriteBtn").addEventListener("click", () => {
+      const profile = getProfile();
+      const isAdmin = Boolean(profile && profile.isAdmin);
+      document.getElementById("boardModalTitle").textContent = isAdmin ? "공지 / 답변 작성 (운영자)" : "불편사항 / 건의 등록";
+      document.getElementById("adminPostTypeRow").style.display = isAdmin ? "block" : "none";
+      document.getElementById("boardModal").style.display = "flex";
+    });
+    document.getElementById("closeBoardModalBtn").addEventListener("click", () => {
+      document.getElementById("boardModal").style.display = "none";
+    });
+    document.getElementById("submitBoardBtn").addEventListener("click", async () => {
+      const profile = getProfile();
+      if (!profile || !profile.nickname) return;
+      const title = document.getElementById("boardTitleInput").value.trim();
+      const content = document.getElementById("boardContentInput").value.trim();
+      const postType = profile.isAdmin ? document.getElementById("boardPostType").value : "불편사항";
+
+      if (!title || !content) {
+        alert("제목과 내용을 모두 입력해 주세요.");
+        return;
+      }
+
+      const btn = document.getElementById("submitBoardBtn");
+      btn.disabled = true;
+      btn.textContent = "등록 중...";
+
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "post_board",
+            type: postType,
+            author: profile.nickname,
+            admin_pin: profile.isAdmin ? profile.pin : "",
+            title,
+            content
+          })
+        });
+        alert("게시글이 등록되었습니다.");
+        document.getElementById("boardModal").style.display = "none";
+        document.getElementById("boardTitleInput").value = "";
+        document.getElementById("boardContentInput").value = "";
+        await loadSheetData();
+      } catch (err) {
+        alert("등록 중 오류: " + err);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "등록하기";
       }
     });
 
@@ -839,6 +1114,13 @@
     document.getElementById("tabMapBtn").addEventListener("click", () => switchTab("map"));
     document.getElementById("tabTopBtn").addEventListener("click", () => switchTab("top"));
     document.getElementById("tabReviewerBtn").addEventListener("click", () => switchTab("reviewer"));
+    document.getElementById("tabBoardBtn").addEventListener("click", () => switchTab("board"));
+    document.getElementById("tabAdminBtn").addEventListener("click", () => {
+      switchTab("admin");
+      loadSheetData();
+    });
+    document.getElementById("refreshAdminBtn").addEventListener("click", loadSheetData);
+
     document.getElementById("searchBtn").addEventListener("click", searchByKeyword);
     document.getElementById("hereBtn").addEventListener("click", searchNearbyFood);
     document.getElementById("searchInput").addEventListener("keydown", e => {
