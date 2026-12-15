@@ -11,6 +11,27 @@
       background: #0f1116; color: #f3f4f6; overflow: hidden;
     }
 
+    /* 첫 진입 전체화면 로그인 게이트 (모션로그 스타일) */
+    .login-gate {
+      position: fixed; inset: 0; z-index: 100;
+      background: radial-gradient(circle at top, #1b2232 0%, #0b0d12 75%);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .login-card {
+      width: 100%; max-width: 390px; background: #161b25;
+      border: 1px solid rgba(251, 191, 36, 0.25); border-radius: 18px;
+      padding: 24px 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    .login-logo { font-size: 22px; font-weight: 900; color: #fbbf24; letter-spacing: -0.5px; }
+    .login-sub { font-size: 13px; color: #9ca3af; margin-top: 6px; line-height: 1.5; }
+    .login-card label { display: block; font-size: 12px; color: #d1d5db; margin: 14px 0 5px; font-weight: 600; }
+    .login-card input {
+      width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #374151;
+      background: #0f131a; color: #fff; font-size: 14px;
+    }
+    .login-card input:focus { outline: none; border-color: #fbbf24; }
+    .login-hint { font-size: 11px; color: #9ca3af; margin-top: 10px; line-height: 1.45; }
+
     .topbar {
       position: fixed; top: 12px; left: 12px; right: 12px; z-index: 25;
       background: rgba(18, 22, 29, 0.94); backdrop-filter: blur(12px);
@@ -59,7 +80,6 @@
     .place-name { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .place-sub { font-size: 12px; color: #9ca3af; margin-top: 3px; }
 
-    /* 등급별 뱃지 스타일 */
     .badge-cert {
       padding: 2px 7px; border-radius: 999px; background: rgba(251, 191, 36, 0.18);
       color: #fbbf24; font-size: 11px; font-weight: 700;
@@ -90,7 +110,6 @@
 
     .card-actions { display: flex; flex-direction: column; justify-content: center; gap: 5px; }
 
-    /* 전체 화면 오버레이 뷰 (TOP 10 & 리뷰어 검색 공용) */
     .overlay-view {
       display: none; position: fixed; inset: 0; z-index: 22;
       background: #0f1116; padding: 102px 14px 20px; overflow-y: auto;
@@ -153,10 +172,10 @@
       background: rgba(251, 191, 36, 0.18); border-color: #fbbf24; color: #fbbf24;
     }
 
-    .auth-box {
-      padding: 10px 12px; border-radius: 10px; background: #101319;
-      border: 1px solid rgba(255,255,255,0.08); font-size: 12px; margin-top: 8px;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    .locked-author-box {
+      padding: 9px 12px; border-radius: 8px; background: #101319;
+      border: 1px solid rgba(251, 191, 36, 0.3); font-size: 13px; color: #fbbf24;
+      font-weight: 700; margin-top: 8px; display: flex; justify-content: space-between; align-items: center;
     }
 
     .review-item {
@@ -171,6 +190,23 @@
   <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=229c4c568ad76f7890e9dad4db354163&libraries=services&autoload=false"></script>
 </head>
 <body>
+  <!-- 첫 진입 프로필 로그인 게이트 -->
+  <div class="login-gate" id="loginGate">
+    <div class="login-card">
+      <div class="login-logo">텐슐랭 가이드</div>
+      <div class="login-sub">경상대 영수증 인증 맛집 지도입니다.<br/>닉네임과 4자리 PIN으로 로그인 후 이용해 주세요.</div>
+      <label>닉네임</label>
+      <input id="gateNickInput" type="text" maxlength="20" placeholder="사용할 닉네임 입력 (예: 김열)" />
+      <label>PIN 번호 (숫자 4자리)</label>
+      <input id="gatePinInput" type="password" inputmode="numeric" maxlength="4" placeholder="4자리 숫자 (예: 1234)" />
+      <button class="btn btn-primary" id="gateLoginBtn" style="width:100%; margin-top:16px; padding:11px; font-size:14px;">로그인하고 시작하기</button>
+      <div class="login-hint">
+        • 처음 입력하는 닉네임은 자동으로 리뷰어 명단에 등록됩니다.<br/>
+        • 한 번 로그인하면 이 기기에서 자동 로그인됩니다.
+      </div>
+    </div>
+  </div>
+
   <div class="topbar">
     <div class="top-row">
       <div class="brand">텐슐랭 <span>경상대 신뢰 리뷰</span></div>
@@ -178,7 +214,7 @@
         <button class="nav-tab active" id="tabMapBtn">지도 탐색</button>
         <button class="nav-tab" id="tabTopBtn">이달의 TOP 10</button>
         <button class="nav-tab" id="tabReviewerBtn">리뷰어 검색</button>
-        <button class="btn btn-outline" id="loginOpenBtn" style="padding:5px 9px; font-size:11px;">로그인</button>
+        <button class="btn btn-outline" id="logoutBtn" style="padding:5px 9px; font-size:11px;">로그아웃</button>
       </div>
     </div>
     <div class="search-row" id="searchBarRow">
@@ -226,28 +262,6 @@
     </div>
   </div>
 
-  <!-- 프로필 로그인 모달 -->
-  <div id="loginModal" class="modal-backdrop">
-    <div class="modal">
-      <h3>리뷰어 프로필 로그인</h3>
-      <p style="font-size:12px; color:#9ca3af; line-height:1.45; margin-top:4px;">
-        닉네임과 4자리 PIN으로 로그인하면 영수증 인증 후 누구나 한줄평을 남길 수 있습니다. 매달 선정된 텐슐랭 리뷰어에게는 전용 뱃지가 부여됩니다.
-      </p>
-      <label>닉네임</label>
-      <input id="loginNickInput" type="text" maxlength="20" placeholder="예: 김열" />
-      <label>PIN 번호 (4자리)</label>
-      <input id="loginPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="예: 1234" />
-      <div class="auth-box" id="currentAuthBox">
-        <span id="currentAuthText" style="color:#9ca3af;">비로그인 상태</span>
-      </div>
-      <div class="modal-actions">
-        <button class="btn btn-secondary" id="logoutBtn" style="display:none;">로그아웃</button>
-        <button class="btn btn-secondary" id="closeLoginBtn">닫기</button>
-        <button class="btn btn-primary" id="saveLoginBtn">로그인</button>
-      </div>
-    </div>
-  </div>
-
   <!-- 가게 상세 & 한줄평 모달 -->
   <div id="detailModal" class="modal-backdrop">
     <div class="modal">
@@ -266,7 +280,7 @@
     </div>
   </div>
 
-  <!-- 리뷰 & 영수증 제출 모달 -->
+  <!-- 리뷰 & 영수증 제출 모달 (작성자 닉네임 고정, 코드 입력 제거) -->
   <div id="writeModal" class="modal-backdrop">
     <div class="modal">
       <h3 id="writePlaceTitle">한줄평 및 영수증 제출</h3>
@@ -274,8 +288,10 @@
         영수증·결제내역 인증 후 운영자 승인 시 공개됩니다. 카드번호·개인정보는 가리고 올려주세요.
       </p>
 
-      <label>작성자 닉네임</label>
-      <input id="writeNickInput" type="text" maxlength="20" placeholder="닉네임 입력" />
+      <div class="locked-author-box">
+        <span>작성자: <span id="lockedNicknameText">-</span></span>
+        <span style="font-size:11px; color:#9ca3af; font-weight:500;">로그인 계정 고정</span>
+      </div>
 
       <label>별점 (1~5점)</label>
       <div class="star-picker" id="starPicker">
@@ -301,7 +317,7 @@
 
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyS1cEe2iXDNDa-fNGqJQVN8XuBbh402X7hnAK0KXlXYVy4NxjHc3HvPnmM1eOLWJmvtg/exec";
-    const PROFILE_STORAGE_KEY = "tenschelin_profile_v1";
+    const PROFILE_STORAGE_KEY = "tenschelin_profile_v2";
 
     const GNU_CENTER = { lat: 35.1538, lng: 128.0985 };
     let map, ps, infowindow;
@@ -326,31 +342,28 @@
     function saveProfile(nickname, pin) {
       const profile = { nickname: nickname.trim(), pin: String(pin).trim() };
       localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
-      refreshProfileUI();
+      applyAuthGateState();
       return profile;
     }
 
     function clearProfile() {
       localStorage.removeItem(PROFILE_STORAGE_KEY);
-      refreshProfileUI();
+      applyAuthGateState();
     }
 
-    function refreshProfileUI() {
+    function applyAuthGateState() {
       const profile = getProfile();
-      const loginBtn = document.getElementById("loginOpenBtn");
-      const authText = document.getElementById("currentAuthText");
+      const gate = document.getElementById("loginGate");
       const logoutBtn = document.getElementById("logoutBtn");
-      const writeNick = document.getElementById("writeNickInput");
+      const lockedText = document.getElementById("lockedNicknameText");
 
       if (profile && profile.nickname) {
-        loginBtn.textContent = profile.nickname;
-        authText.innerHTML = `로그인됨: <b style="color:#fbbf24;">${escapeHtml(profile.nickname)}</b> (PIN 설정 완료)`;
-        logoutBtn.style.display = "inline-block";
-        if (!writeNick.value) writeNick.value = profile.nickname;
+        gate.style.display = "none";
+        logoutBtn.textContent = `${profile.nickname} · 로그아웃`;
+        lockedText.textContent = profile.nickname;
       } else {
-        loginBtn.textContent = "로그인";
-        authText.textContent = "비로그인 상태 (닉네임+4자리 PIN 로그인 후 이용 가능)";
-        logoutBtn.style.display = "none";
+        gate.style.display = "flex";
+        lockedText.textContent = "-";
       }
     }
 
@@ -375,7 +388,7 @@
     }
 
     kakao.maps.load(() => {
-      refreshProfileUI();
+      applyAuthGateState();
       map = new kakao.maps.Map(document.getElementById("map"), {
         center: new kakao.maps.LatLng(GNU_CENTER.lat, GNU_CENTER.lng),
         level: 4
@@ -726,19 +739,10 @@
       });
     });
 
-    document.getElementById("loginOpenBtn").addEventListener("click", () => {
-      const profile = getProfile();
-      document.getElementById("loginNickInput").value = profile ? profile.nickname : "";
-      document.getElementById("loginPinInput").value = profile ? profile.pin : "";
-      refreshProfileUI();
-      document.getElementById("loginModal").style.display = "flex";
-    });
-    document.getElementById("closeLoginBtn").addEventListener("click", () => {
-      document.getElementById("loginModal").style.display = "none";
-    });
-    document.getElementById("saveLoginBtn").addEventListener("click", () => {
-      const nick = document.getElementById("loginNickInput").value.trim();
-      const pin = document.getElementById("loginPinInput").value.trim();
+    // 로그인 게이트 처리 (시트 Reviewers 탭에도 자동 등록)
+    document.getElementById("gateLoginBtn").addEventListener("click", async () => {
+      const nick = document.getElementById("gateNickInput").value.trim();
+      const pin = document.getElementById("gatePinInput").value.trim();
       if (!nick) {
         alert("닉네임을 입력해 주세요.");
         return;
@@ -747,28 +751,46 @@
         alert("PIN 번호는 숫자 4자리로 입력해 주세요.");
         return;
       }
-      saveProfile(nick, pin);
-      alert(`${nick} 프로필로 로그인되었습니다.`);
-      document.getElementById("loginModal").style.display = "none";
-    });
-    document.getElementById("logoutBtn").addEventListener("click", () => {
-      clearProfile();
-      document.getElementById("loginNickInput").value = "";
-      document.getElementById("loginPinInput").value = "";
+
+      const btn = document.getElementById("gateLoginBtn");
+      btn.disabled = true;
+      btn.textContent = "로그인 확인 중...";
+
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "login", nickname: nick, pin })
+        });
+        saveProfile(nick, pin);
+      } catch (err) {
+        saveProfile(nick, pin);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "로그인하고 시작하기";
+      }
     });
 
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      clearProfile();
+      document.getElementById("gateNickInput").value = "";
+      document.getElementById("gatePinInput").value = "";
+    });
+
+    // 리뷰 제출 (로그인한 닉네임으로 고정 전송)
     document.getElementById("submitReviewBtn").addEventListener("click", async () => {
       if (!selectedPlace) return;
       const profile = getProfile();
-      const nickInput = document.getElementById("writeNickInput").value.trim();
-      const reviewerName = nickInput || (profile ? profile.nickname : "");
+      if (!profile || !profile.nickname) {
+        alert("로그인이 필요합니다.");
+        applyAuthGateState();
+        return;
+      }
+
       const oneLine = document.getElementById("reviewComment").value.trim();
       const fileInput = document.getElementById("receiptFile");
 
-      if (!reviewerName) {
-        alert("닉네임을 입력하거나 상단 로그인 버튼을 눌러 프로필을 설정해 주세요.");
-        return;
-      }
       if (!oneLine) {
         alert("한줄평을 입력해 주세요.");
         return;
@@ -776,10 +798,6 @@
       if (!fileInput.files || fileInput.files.length === 0) {
         alert("영수증 또는 결제내역 사진을 첨부해 주세요.");
         return;
-      }
-
-      if (profile && profile.nickname !== reviewerName) {
-        saveProfile(reviewerName, profile.pin || "0000");
       }
 
       const btn = document.getElementById("submitReviewBtn");
@@ -792,13 +810,14 @@
         const formattedComment = `[★${selectedRating}] ${oneLine}`;
 
         const payload = {
+          action: "submit_review",
           place_id: selectedPlace.id,
           place_name: selectedPlace.place_name,
           category: (selectedPlace.category_name || "").split(">").pop().trim(),
           lat: selectedPlace.y,
           lng: selectedPlace.x,
           address: selectedPlace.road_address_name || selectedPlace.address_name || "",
-          reviewer_code: reviewerName,
+          reviewer_code: profile.nickname,
           revisit_tag: "",
           comment: formattedComment,
           receipt_base64: base64,
@@ -813,7 +832,7 @@
           body: JSON.stringify(payload)
         });
 
-        alert("제출 완료! 영수증 인증 및 운영자 승인 후 지도에 반영됩니다.");
+        alert(`제출 완료! [${profile.nickname}] 계정으로 접수되었으며 운영자 승인 후 반영됩니다.`);
         document.getElementById("writeModal").style.display = "none";
         document.getElementById("reviewComment").value = "";
         fileInput.value = "";
@@ -849,7 +868,12 @@
       document.getElementById("detailModal").style.display = "none";
     });
     document.getElementById("openWriteFromDetailBtn").addEventListener("click", () => {
-      refreshProfileUI();
+      const profile = getProfile();
+      if (!profile || !profile.nickname) {
+        applyAuthGateState();
+        return;
+      }
+      document.getElementById("lockedNicknameText").textContent = profile.nickname;
       document.getElementById("detailModal").style.display = "none";
       document.getElementById("writePlaceTitle").textContent = `${selectedPlace.place_name} · 한줄평 제출`;
       document.getElementById("writeModal").style.display = "flex";
