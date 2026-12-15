@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>텐슐랭 가이드 | 경상대 신뢰 리뷰 지도</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #111317; color: #f3f4f6; }
+    .topbar {
+      position: fixed; top: 12px; left: 12px; right: 12px; z-index: 20;
+      display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+      background: rgba(20, 24, 31, 0.92); backdrop-filter: blur(10px);
+      padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);
+    }
+    .brand { font-weight: 800; font-size: 15px; color: #fbbf24; letter-spacing: -0.3px; margin-right: 4px; }
+    .topbar input {
+      flex: 1; min-width: 150px; padding: 8px 12px; border-radius: 8px;
+      border: 1px solid #374151; background: #1f2937; color: #fff; font-size: 14px;
+    }
+    .topbar button {
+      padding: 8px 12px; border-radius: 8px; border: none; cursor: pointer;
+      font-weight: 600; font-size: 13px; background: #fbbf24; color: #111827;
+    }
+    .topbar button.secondary { background: #374151; color: #f9fafb; }
+    #map { width: 100vw; height: 100vh; }
+
+    .panel {
+      position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 20;
+      max-height: 36vh; overflow-y: auto;
+      background: rgba(20, 24, 31, 0.94); backdrop-filter: blur(10px);
+      border-radius: 14px; border: 1px solid rgba(255,255,255,0.12); padding: 14px;
+    }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .badge-certified {
+      display: inline-block; padding: 2px 7px; border-radius: 999px;
+      background: rgba(251, 191, 36, 0.2); color: #fbbf24; font-size: 11px; font-weight: 700;
+    }
+    .place-card {
+      padding: 10px; border-radius: 10px; background: #1c222d; margin-bottom: 8px;
+      border: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; gap: 10px;
+    }
+    .place-name { font-weight: 700; font-size: 14px; }
+    .place-sub { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+    .btn-write {
+      align-self: center; padding: 7px 10px; border-radius: 8px; border: 1px solid #fbbf24;
+      background: transparent; color: #fbbf24; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 50;
+      background: rgba(0,0,0,0.7); align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal {
+      width: 100%; max-width: 420px; background: #181c24; border-radius: 14px;
+      padding: 18px; border: 1px solid rgba(255,255,255,0.14);
+    }
+    .modal h3 { margin-bottom: 12px; font-size: 16px; color: #fbbf24; }
+    .modal label { display: block; font-size: 12px; color: #d1d5db; margin: 10px 0 4px; }
+    .modal input, .modal select, .modal textarea {
+      width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid #374151;
+      background: #11141a; color: #fff; font-size: 13px;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  </style>
+  <!-- 카카오맵 SDK (places 라이브러리 포함) -->
+  <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=229c4c568ad76f7890e9dad4db354163&libraries=services&autoload=false"></script>
+</head>
+<body>
+  <div class="topbar">
+    <span class="brand">텐슐랭</span>
+    <input id="searchInput" type="text" placeholder="경상대 주변 식당 검색 (예: 국밥, 파스타, 가좌동)" />
+    <button id="searchBtn">검색</button>
+    <button id="hereBtn" class="secondary">이 지도에서 검색</button>
+  </div>
+
+  <div id="map"></div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <strong id="panelTitle">경상대 주변 식당 목록</strong>
+      <span style="font-size:12px; color:#9ca3af;">검증된 리뷰는 24시간 뒤 반영</span>
+    </div>
+    <div id="placeList">불러오는 중...</div>
+  </div>
+
+  <!-- 리뷰/증빙 제출 모달 (다음 단계에서 Apps Script 연동) -->
+  <div id="reviewModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 id="modalPlaceTitle">리뷰 및 방문 증빙 제출</h3>
+      <p style="font-size:12px; color:#9ca3af; line-height:1.45;">
+        영수증·결제내역은 24시간 내 운영자 확인 후 다음 날 공개됩니다. (개인정보·카드번호는 가리고 올려주세요)
+      </p>
+      <label>암행어사 코드</label>
+      <input id="reviewerCode" type="text" placeholder="예: GNU-01" />
+      <label>재방문 의사</label>
+      <select id="revisitTag">
+        <option value="내 돈 주고 다시 간다">내 돈 주고 다시 간다</option>
+        <option value="누가 사주면 간다">누가 사주면 간다</option>
+        <option value="두 번은 안 간다">두 번은 안 간다</option>
+      </select>
+      <label>솔직 리뷰</label>
+      <textarea id="reviewComment" rows="3" placeholder="음식 맛, 양, 가격대, 대기/혼밥 여부 등 핵심만 간단히"></textarea>
+      <label>영수증 또는 결제내역 사진</label>
+      <input id="receiptFile" type="file" accept="image/*" />
+      <div class="modal-actions">
+        <button class="secondary" id="closeModalBtn" style="padding:8px 12px; border-radius:8px; border:none; color:#fff; cursor:pointer;">취소</button>
+        <button id="submitReviewBtn" style="padding:8px 14px; border-radius:8px; border:none; background:#fbbf24; color:#111; font-weight:700; cursor:pointer;">제출(검수대기)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 경상국립대 가좌캠퍼스 부근 기본 좌표
+    const GNU_CENTER = { lat: 35.1538, lng: 128.0985 };
+
+    // TODO: 나중에는 Google Apps Script 웹 앱 URL에서 승인된 식당/리뷰를 GET으로 불러오기
+    const CERTIFIED_PLACES = {
+      // 예시 구조: "카카오_place_id": { count: 1, latestTag: "내 돈 주고 다시 간다" }
+    };
+
+    let map, ps, infowindow;
+    let markers = [];
+    let selectedPlace = null;
+
+    kakao.maps.load(() => {
+      const container = document.getElementById("map");
+      map = new kakao.maps.Map(container, {
+        center: new kakao.maps.LatLng(GNU_CENTER.lat, GNU_CENTER.lng),
+        level: 4
+      });
+
+      ps = new kakao.maps.services.Places(map);
+      infowindow = new kakao.maps.InfoWindow({ zIndex: 30 });
+
+      searchNearbyFood();
+    });
+
+    function clearMarkers() {
+      markers.forEach(m => m.setMap(null));
+      markers = [];
+    }
+
+    function searchNearbyFood() {
+      clearMarkers();
+      const bounds = map.getBounds();
+      ps.categorySearch("FD6", (data, status) => {
+        if (status === kakao.maps.services.Status.OK) {
+          renderPlaces(data);
+        } else {
+          document.getElementById("placeList").innerHTML = `<div class="place-sub">주변 음식점 검색 결과가 없습니다.</div>`;
+        }
+      }, { bounds });
+    }
+
+    function searchByKeyword() {
+      const q = document.getElementById("searchInput").value.trim();
+      if (!q) return searchNearbyFood();
+      clearMarkers();
+      const center = map.getCenter();
+      ps.keywordSearch(q, (data, status) => {
+        if (status === kakao.maps.services.Status.OK) {
+          renderPlaces(data);
+        } else {
+          document.getElementById("placeList").innerHTML = `<div class="place-sub">"${q}" 검색 결과가 없습니다.</div>`;
+        }
+      }, { location: center, radius: 2000 });
+    }
+
+    function renderPlaces(places) {
+      const listEl = document.getElementById("placeList");
+      listEl.innerHTML = "";
+      document.getElementById("panelTitle").textContent = `검색된 식당 ${places.length}곳`;
+
+      places.forEach(place => {
+        const pos = new kakao.maps.LatLng(place.y, place.x);
+        const isCertified = Boolean(CERTIFIED_PLACES[place.id]);
+
+        const marker = new kakao.maps.Marker({ map, position: pos, title: place.place_name });
+        kakao.maps.event.addListener(marker, "click", () => {
+          map.panTo(pos);
+          infowindow.setContent(`
+            <div style="padding:6px 10px; color:#111; font-size:12px;">
+              <strong>${place.place_name}</strong><br/>
+              <span>${place.category_name.split(">").pop().trim()}</span>
+            </div>
+          `);
+          infowindow.open(map, marker);
+        });
+        markers.push(marker);
+
+        const card = document.createElement("div");
+        card.className = "place-card";
+        card.innerHTML = `
+          <div>
+            <div class="place-name">
+              ${place.place_name}
+              ${isCertified ? `<span class="badge-certified">텐슐랭 인증</span>` : ""}
+            </div>
+            <div class="place-sub">${place.road_address_name || place.address_name}</div>
+          </div>
+          <button class="btn-write">리뷰 등록</button>
+        `;
+        card.querySelector("button").addEventListener("click", () => openModal(place));
+        listEl.appendChild(card);
+      });
+    }
+
+    function openModal(place) {
+      selectedPlace = place;
+      document.getElementById("modalPlaceTitle").textContent = `${place.place_name} · 리뷰 제출`;
+      document.getElementById("reviewModal").style.display = "flex";
+    }
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      document.getElementById("reviewModal").style.display = "none";
+    });
+    document.getElementById("searchBtn").addEventListener("click", searchByKeyword);
+    document.getElementById("hereBtn").addEventListener("click", searchNearbyFood);
+    document.getElementById("searchInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") searchByKeyword();
+    });
+    document.getElementById("submitReviewBtn").addEventListener("click", () => {
+      alert("모달 UI 확인 완료! 다음 단계에서 구글 시트/Apps Script로 영수증과 리뷰를 전송하도록 연결할 거야.");
+      document.getElementById("reviewModal").style.display = "none";
+    });
+  </script>
+</body>
+</html>
