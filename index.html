@@ -11,7 +11,6 @@
       background: #0f1116; color: #f3f4f6; overflow: hidden;
     }
 
-    /* 상단 헤더 & 탭 */
     .topbar {
       position: fixed; top: 12px; left: 12px; right: 12px; z-index: 25;
       background: rgba(18, 22, 29, 0.94); backdrop-filter: blur(12px);
@@ -21,9 +20,9 @@
     .top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .brand { font-weight: 800; font-size: 16px; color: #fbbf24; letter-spacing: -0.4px; }
     .brand span { font-size: 11px; color: #9ca3af; font-weight: 500; margin-left: 6px; }
-    .nav-tabs { display: flex; gap: 6px; align-items: center; }
+    .nav-tabs { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
     .nav-tab {
-      padding: 6px 11px; border-radius: 8px; border: 1px solid #2d3545;
+      padding: 6px 10px; border-radius: 8px; border: 1px solid #2d3545;
       background: #181d27; color: #9ca3af; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .nav-tab.active { background: #fbbf24; color: #111827; border-color: #fbbf24; }
@@ -43,7 +42,6 @@
 
     #map { width: 100vw; height: 100vh; }
 
-    /* 하단 탐색 패널 */
     .panel {
       position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 20;
       max-height: 38vh; overflow-y: auto;
@@ -60,6 +58,8 @@
     .place-card.certified { border-color: rgba(251, 191, 36, 0.4); background: #1f232c; }
     .place-name { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .place-sub { font-size: 12px; color: #9ca3af; margin-top: 3px; }
+
+    /* 등급별 뱃지 스타일 */
     .badge-cert {
       padding: 2px 7px; border-radius: 999px; background: rgba(251, 191, 36, 0.18);
       color: #fbbf24; font-size: 11px; font-weight: 700;
@@ -68,17 +68,38 @@
       padding: 2px 7px; border-radius: 999px; background: #262f3f;
       color: #d1d5db; font-size: 11px; font-weight: 600;
     }
+    .badge-tier-텐슐랭 {
+      padding: 2px 8px; border-radius: 999px; background: rgba(251, 191, 36, 0.24);
+      border: 1px solid rgba(251, 191, 36, 0.6); color: #fbbf24; font-size: 11px; font-weight: 800;
+      cursor: pointer;
+    }
+    .badge-tier-골드 {
+      padding: 2px 8px; border-radius: 999px; background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.45); color: #fcd34d; font-size: 11px; font-weight: 700;
+      cursor: pointer;
+    }
+    .badge-tier-실버 {
+      padding: 2px 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.2);
+      border: 1px solid rgba(148, 163, 184, 0.45); color: #e2e8f0; font-size: 11px; font-weight: 700;
+      cursor: pointer;
+    }
+    .badge-tier-일반 {
+      padding: 2px 8px; border-radius: 999px; background: #262f3f;
+      color: #cbd5e1; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+
     .card-actions { display: flex; flex-direction: column; justify-content: center; gap: 5px; }
 
-    /* 이달의 TOP 10 오버레이 뷰 */
-    .top10-view {
+    /* 전체 화면 오버레이 뷰 (TOP 10 & 리뷰어 검색 공용) */
+    .overlay-view {
       display: none; position: fixed; inset: 0; z-index: 22;
-      background: #0f1116; padding: 108px 14px 20px; overflow-y: auto;
+      background: #0f1116; padding: 102px 14px 20px; overflow-y: auto;
     }
-    .top10-container { max-width: 640px; margin: 0 auto; }
-    .top10-header { margin-bottom: 14px; }
-    .top10-header h2 { font-size: 19px; color: #fbbf24; margin-bottom: 4px; }
-    .top10-header p { font-size: 12px; color: #9ca3af; }
+    .overlay-container { max-width: 640px; margin: 0 auto; }
+    .overlay-header { margin-bottom: 14px; }
+    .overlay-header h2 { font-size: 19px; color: #fbbf24; margin-bottom: 4px; }
+    .overlay-header p { font-size: 12px; color: #9ca3af; }
+
     .rank-card {
       display: flex; gap: 12px; align-items: center; padding: 13px; border-radius: 12px;
       background: #181d27; border: 1px solid rgba(255,255,255,0.08); margin-bottom: 9px; cursor: pointer;
@@ -94,7 +115,18 @@
     .rank-reason { font-size: 12px; color: #d1d5db; margin-top: 3px; }
     .rank-meta { font-size: 11px; color: #fbbf24; margin-top: 4px; }
 
-    /* 모달 공통 */
+    .reviewer-search-bar { display: flex; gap: 6px; margin-bottom: 12px; }
+    .reviewer-search-bar input {
+      flex: 1; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid #374151; background: #181d27; color: #fff; font-size: 13px;
+    }
+    .chip-list { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .nick-chip {
+      padding: 5px 10px; border-radius: 999px; background: #1e2533;
+      border: 1px solid #334155; color: #e2e8f0; font-size: 12px; cursor: pointer;
+    }
+    .nick-chip:hover { border-color: #fbbf24; color: #fbbf24; }
+
     .modal-backdrop {
       display: none; position: fixed; inset: 0; z-index: 50;
       background: rgba(0,0,0,0.75); align-items: center; justify-content: center; padding: 16px;
@@ -106,13 +138,12 @@
     }
     .modal h3 { font-size: 17px; color: #fbbf24; margin-bottom: 4px; }
     .modal label { display: block; font-size: 12px; color: #d1d5db; margin: 11px 0 4px; font-weight: 600; }
-    .modal input, .modal select {
+    .modal input {
       width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid #374151;
       background: #101319; color: #fff; font-size: 13px;
     }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 15px; }
 
-    /* 별점 선택 UI */
     .star-picker { display: flex; gap: 6px; margin-top: 4px; }
     .star-btn {
       flex: 1; padding: 8px 0; border-radius: 8px; border: 1px solid #374151;
@@ -122,21 +153,19 @@
       background: rgba(251, 191, 36, 0.18); border-color: #fbbf24; color: #fbbf24;
     }
 
-    /* 로그인/권한 박스 */
     .auth-box {
       padding: 10px 12px; border-radius: 10px; background: #101319;
-      border: 1px solid rgba(251, 191, 36, 0.25); font-size: 12px; margin-top: 8px;
+      border: 1px solid rgba(255,255,255,0.08); font-size: 12px; margin-top: 8px;
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
 
-    /* 상세 리뷰 아이템 */
     .review-item {
       padding: 11px; border-radius: 10px; background: #101319;
       border: 1px solid rgba(255,255,255,0.07); margin-top: 9px;
     }
-    .review-top { display: flex; justify-content: space-between; font-size: 11px; color: #9ca3af; margin-bottom: 5px; gap: 6px; flex-wrap: wrap; }
+    .review-item.featured { border-color: rgba(251, 191, 36, 0.35); background: #151820; }
+    .review-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #9ca3af; margin-bottom: 5px; gap: 6px; flex-wrap: wrap; }
     .review-rating { color: #fbbf24; font-weight: 800; font-size: 13px; margin-bottom: 4px; }
-    .tag-revisit { color: #fbbf24; font-weight: 700; }
     .review-body { font-size: 13px; line-height: 1.5; color: #f3f4f6; }
   </style>
   <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=229c4c568ad76f7890e9dad4db354163&libraries=services&autoload=false"></script>
@@ -148,6 +177,7 @@
       <div class="nav-tabs">
         <button class="nav-tab active" id="tabMapBtn">지도 탐색</button>
         <button class="nav-tab" id="tabTopBtn">이달의 TOP 10</button>
+        <button class="nav-tab" id="tabReviewerBtn">리뷰어 검색</button>
         <button class="btn btn-outline" id="loginOpenBtn" style="padding:5px 9px; font-size:11px;">로그인</button>
       </div>
     </div>
@@ -169,37 +199,56 @@
   </div>
 
   <!-- 이달의 TOP 10 뷰 -->
-  <div class="top10-view" id="top10View">
-    <div class="top10-container">
-      <div class="top10-header">
+  <div class="overlay-view" id="top10View">
+    <div class="overlay-container">
+      <div class="overlay-header">
         <h2 id="top10Title">이달의 텐슐랭 TOP 10</h2>
-        <p>영수증 검증을 통과한 암행어사 리뷰 기반으로 매달 선정됩니다.</p>
+        <p>매달 선정된 텐슐랭 리뷰어의 영수증 인증 리뷰만으로 선정됩니다.</p>
       </div>
       <div id="top10List"></div>
     </div>
   </div>
 
-  <!-- 로그인 & 랜덤 리뷰 권한 발급 모달 -->
+  <!-- 리뷰어 닉네임 검색 뷰 -->
+  <div class="overlay-view" id="reviewerView">
+    <div class="overlay-container">
+      <div class="overlay-header">
+        <h2>리뷰어별 한줄평 모아보기</h2>
+        <p>닉네임으로 검색하거나 뱃지를 누르면 해당 작성자의 승인된 리뷰를 한 번에 볼 수 있습니다.</p>
+      </div>
+      <div class="reviewer-search-bar">
+        <input id="reviewerSearchInput" type="text" placeholder="리뷰어 닉네임 입력 (예: 김열)" />
+        <button class="btn btn-primary" id="reviewerSearchBtn">조회</button>
+      </div>
+      <div class="chip-list" id="activeReviewerChips"></div>
+      <div id="reviewerResultSummary" style="font-size:12px; color:#fbbf24; font-weight:700; margin-bottom:8px;"></div>
+      <div id="reviewerReviewList"></div>
+    </div>
+  </div>
+
+  <!-- 프로필 로그인 모달 -->
   <div id="loginModal" class="modal-backdrop">
     <div class="modal">
-      <h3>암행어사 로그인 및 리뷰 권한</h3>
+      <h3>리뷰어 프로필 로그인</h3>
       <p style="font-size:12px; color:#9ca3af; line-height:1.45; margin-top:4px;">
-        로그인하면 랜덤 암행어사 코드가 발급되어 리뷰 작성 권한이 부여됩니다.
+        닉네임과 4자리 PIN으로 로그인하면 영수증 인증 후 누구나 한줄평을 남길 수 있습니다. 매달 선정된 텐슐랭 리뷰어에게는 전용 뱃지가 부여됩니다.
       </p>
-      <label>아이디 또는 이메일 (로그인용)</label>
-      <input id="loginIdInput" type="text" placeholder="예: gnu_foodie@gmail.com 또는 학번/닉네임" />
+      <label>닉네임</label>
+      <input id="loginNickInput" type="text" maxlength="20" placeholder="예: 김열" />
+      <label>PIN 번호 (4자리)</label>
+      <input id="loginPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="예: 1234" />
       <div class="auth-box" id="currentAuthBox">
-        <span id="currentAuthText" style="color:#9ca3af;">현재 비로그인 상태 (리뷰 작성 시 자동 로그인됨)</span>
+        <span id="currentAuthText" style="color:#9ca3af;">비로그인 상태</span>
       </div>
       <div class="modal-actions">
         <button class="btn btn-secondary" id="logoutBtn" style="display:none;">로그아웃</button>
         <button class="btn btn-secondary" id="closeLoginBtn">닫기</button>
-        <button class="btn btn-primary" id="saveLoginBtn">로그인 및 코드 발급</button>
+        <button class="btn btn-primary" id="saveLoginBtn">로그인</button>
       </div>
     </div>
   </div>
 
-  <!-- 가게 상세 & 리뷰 보기 모달 -->
+  <!-- 가게 상세 & 한줄평 모달 -->
   <div id="detailModal" class="modal-backdrop">
     <div class="modal">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
@@ -207,7 +256,7 @@
           <h3 id="detailTitle">식당명</h3>
           <div id="detailSub" style="font-size:12px; color:#9ca3af;">주소 · 카테고리</div>
         </div>
-        <button class="btn btn-primary" id="openWriteFromDetailBtn">+ 리뷰 등록</button>
+        <button class="btn btn-primary" id="openWriteFromDetailBtn">+ 한줄평 등록</button>
       </div>
       <div id="detailStats" style="margin-top:10px; font-size:12px; color:#fbbf24; font-weight:700;"></div>
       <div id="detailReviewList" style="margin-top:8px;"></div>
@@ -220,18 +269,13 @@
   <!-- 리뷰 & 영수증 제출 모달 -->
   <div id="writeModal" class="modal-backdrop">
     <div class="modal">
-      <h3 id="writePlaceTitle">리뷰 및 방문 증빙 제출</h3>
+      <h3 id="writePlaceTitle">한줄평 및 영수증 제출</h3>
       <p style="font-size:12px; color:#9ca3af; line-height:1.45; margin-top:4px;">
-        영수증·결제내역은 운영자 확인 후 <b>승인 시 공개</b>됩니다. 카드번호·개인정보는 가리고 올려주세요.
+        영수증·결제내역 인증 후 운영자 승인 시 공개됩니다. 카드번호·개인정보는 가리고 올려주세요.
       </p>
 
-      <div class="auth-box">
-        <div>
-          <div style="color:#9ca3af; font-size:11px;">발급된 랜덤 리뷰 권한 코드</div>
-          <strong id="assignedCodeBadge" style="color:#fbbf24; font-size:13px;">미발급</strong>
-        </div>
-        <button class="btn btn-secondary" id="rerollCodeBtn" type="button" style="padding:5px 8px; font-size:11px;">코드 재발급</button>
-      </div>
+      <label>작성자 닉네임</label>
+      <input id="writeNickInput" type="text" maxlength="20" placeholder="닉네임 입력" />
 
       <label>별점 (1~5점)</label>
       <div class="star-picker" id="starPicker">
@@ -242,15 +286,8 @@
         <button type="button" class="star-btn active" data-star="5">★ 5</button>
       </div>
 
-      <label>재방문 의사</label>
-      <select id="revisitTag">
-        <option value="내 돈 주고 다시 간다">내 돈 주고 다시 간다</option>
-        <option value="누가 사주면 간다">누가 사주면 간다</option>
-        <option value="두 번은 안 간다">두 번은 안 간다</option>
-      </select>
-
       <label>한줄평</label>
-      <input id="reviewComment" type="text" maxlength="120" placeholder="핵심만 한 줄로 남겨주세요 (예: 국물 진하고 고기 양 넉넉함)" />
+      <input id="reviewComment" type="text" maxlength="120" placeholder="한 줄로 핵심만 남겨주세요 (예: 국물 깊고 고기 양 충분함)" />
 
       <label>영수증 또는 결제내역 사진 (필수)</label>
       <input id="receiptFile" type="file" accept="image/*" />
@@ -264,7 +301,7 @@
 
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyS1cEe2iXDNDa-fNGqJQVN8XuBbh402X7hnAK0KXlXYVy4NxjHc3HvPnmM1eOLWJmvtg/exec";
-    const AUTH_STORAGE_KEY = "tenschelin_reviewer_auth_v1";
+    const PROFILE_STORAGE_KEY = "tenschelin_profile_v1";
 
     const GNU_CENTER = { lat: 35.1538, lng: 128.0985 };
     let map, ps, infowindow;
@@ -273,54 +310,47 @@
     let selectedPlace = null;
     let selectedRating = 5;
 
+    let allReviews = [];
     let reviewsByPlace = {};
     let top10Data = [];
 
-    function generateRandomCode() {
-      const num = Math.floor(1000 + Math.random() * 9000);
-      return `GNU-${num}`;
-    }
-
-    function getAuth() {
+    function getProfile() {
       try {
-        const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+        const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
         return raw ? JSON.parse(raw) : null;
       } catch (e) {
         return null;
       }
     }
 
-    function setAuth(loginId, forceNewCode = false) {
-      const existing = getAuth();
-      const code = (!forceNewCode && existing && existing.code) ? existing.code : generateRandomCode();
-      const auth = { loginId: loginId.trim(), code };
-      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(auth));
-      refreshAuthUI();
-      return auth;
+    function saveProfile(nickname, pin) {
+      const profile = { nickname: nickname.trim(), pin: String(pin).trim() };
+      localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+      refreshProfileUI();
+      return profile;
     }
 
-    function clearAuth() {
-      localStorage.removeItem(AUTH_STORAGE_KEY);
-      refreshAuthUI();
+    function clearProfile() {
+      localStorage.removeItem(PROFILE_STORAGE_KEY);
+      refreshProfileUI();
     }
 
-    function refreshAuthUI() {
-      const auth = getAuth();
+    function refreshProfileUI() {
+      const profile = getProfile();
       const loginBtn = document.getElementById("loginOpenBtn");
       const authText = document.getElementById("currentAuthText");
       const logoutBtn = document.getElementById("logoutBtn");
-      const codeBadge = document.getElementById("assignedCodeBadge");
+      const writeNick = document.getElementById("writeNickInput");
 
-      if (auth && auth.code) {
-        loginBtn.textContent = auth.code;
-        authText.innerHTML = `로그인 계정: <b>${escapeHtml(auth.loginId)}</b><br/>권한 코드: <b style="color:#fbbf24;">${auth.code}</b>`;
+      if (profile && profile.nickname) {
+        loginBtn.textContent = profile.nickname;
+        authText.innerHTML = `로그인됨: <b style="color:#fbbf24;">${escapeHtml(profile.nickname)}</b> (PIN 설정 완료)`;
         logoutBtn.style.display = "inline-block";
-        codeBadge.textContent = `${auth.code} (${auth.loginId})`;
+        if (!writeNick.value) writeNick.value = profile.nickname;
       } else {
         loginBtn.textContent = "로그인";
-        authText.textContent = "현재 비로그인 상태 (리뷰 작성 시 랜덤 코드가 자동 발급됩니다)";
+        authText.textContent = "비로그인 상태 (닉네임+4자리 PIN 로그인 후 이용 가능)";
         logoutBtn.style.display = "none";
-        codeBadge.textContent = "제출 시 랜덤 코드 자동 발급";
       }
     }
 
@@ -333,8 +363,19 @@
       return { rating: null, oneLine: text };
     }
 
+    function renderAuthorBadgeHtml(r) {
+      const nick = escapeHtml(r.reviewer_display || r.reviewer_code || "일반 리뷰어");
+      const tier = escapeHtml(r.badge_tier || "일반");
+      if (r.is_monthly_reviewer && r.tenschelin_badge) {
+        return `<span class="badge-tier-텐슐랭" data-nick="${nick}">${escapeHtml(r.tenschelin_badge)}</span>`;
+      }
+      const tierClass = ["텐슐랭", "골드", "실버", "일반"].includes(r.badge_tier) ? r.badge_tier : "일반";
+      const prefix = tierClass !== "일반" ? `[${tier}] ` : "";
+      return `<span class="badge-tier-${tierClass}" data-nick="${nick}">${prefix}${nick}</span>`;
+    }
+
     kakao.maps.load(() => {
-      refreshAuthUI();
+      refreshProfileUI();
       map = new kakao.maps.Map(document.getElementById("map"), {
         center: new kakao.maps.LatLng(GNU_CENTER.lat, GNU_CENTER.lng),
         level: 4
@@ -353,15 +394,17 @@
         const res = await fetch(APPS_SCRIPT_URL);
         const json = await res.json();
         if (json.ok) {
+          allReviews = json.reviews || [];
           reviewsByPlace = {};
-          (json.reviews || []).forEach(r => {
+          allReviews.forEach(r => {
             if (!reviewsByPlace[r.place_id]) reviewsByPlace[r.place_id] = [];
             reviewsByPlace[r.place_id].push(r);
           });
           top10Data = json.top10 || [];
-          const totalReviews = (json.reviews || []).length;
-          statusEl.textContent = `인증 리뷰 ${totalReviews}건 반영됨`;
+          statusEl.textContent = `인증 리뷰 ${allReviews.length}건 반영됨`;
           renderTop10();
+          renderReviewerChips();
+          renderReviewerSearch("");
         }
       } catch (e) {
         statusEl.textContent = "시트 연동 대기 중";
@@ -409,13 +452,13 @@
     function getPlaceStats(placeId) {
       const list = reviewsByPlace[placeId] || [];
       const count = list.length;
-      if (count === 0) return { count: 0, revisitRate: 0, avgRating: null, list };
-      const good = list.filter(r => r.revisit_tag === "내 돈 주고 다시 간다").length;
+      if (count === 0) return { count: 0, avgRating: null, hasMonthlyReviewer: false, list };
       const ratings = list.map(r => parseRatingAndComment(r.comment).rating).filter(n => n !== null);
       const avgRating = ratings.length > 0
         ? (ratings.reduce((a, b) => a + b, 0) / ratings.length).toFixed(1)
         : null;
-      return { count, revisitRate: Math.round((good / count) * 100), avgRating, list };
+      const hasMonthlyReviewer = list.some(r => r.is_monthly_reviewer);
+      return { count, avgRating, hasMonthlyReviewer, list };
     }
 
     function renderPlaces(places) {
@@ -442,7 +485,7 @@
           infowindow.setContent(`
             <div style="padding:7px 10px; color:#111; font-size:12px; line-height:1.4;">
               <strong>${place.place_name}</strong><br/>
-              ${isCert ? `<span style="color:#b45309; font-weight:700;">★ 텐슐랭 리뷰 ${stats.count}개${ratingBadge} (재방문 ${stats.revisitRate}%)</span>` : `<span>미등록 식당</span>`}
+              ${isCert ? `<span style="color:#b45309; font-weight:700;">인증 리뷰 ${stats.count}개${ratingBadge}</span>` : `<span>미등록 식당</span>`}
             </div>
           `);
           infowindow.open(map, marker);
@@ -456,8 +499,9 @@
           <div>
             <div class="place-name">
               ${place.place_name}
-              ${isCert ? `<span class="badge-cert">텐슐랭 인증${ratingBadge}</span>` : ""}
-              <span class="badge-count">리뷰 ${stats.count}개${isCert ? ` · 재방문 ${stats.revisitRate}%` : ""}</span>
+              ${stats.hasMonthlyReviewer ? `<span class="badge-tier-텐슐랭">이달의 리뷰어 픽</span>` : ""}
+              ${isCert ? `<span class="badge-cert">영수증 인증${ratingBadge}</span>` : ""}
+              <span class="badge-count">리뷰 ${stats.count}개</span>
             </div>
             <div class="place-sub">${place.category_name.split(">").pop().trim()} · ${place.road_address_name || place.address_name}</div>
           </div>
@@ -481,8 +525,8 @@
       document.getElementById("detailSub").textContent =
         `${place.category_name.split(">").pop().trim()} · ${place.road_address_name || place.address_name}`;
       document.getElementById("detailStats").textContent = stats.count > 0
-        ? `인증 리뷰 ${stats.count}건${ratingText} · "내 돈 주고 다시 간다" ${stats.revisitRate}%`
-        : "아직 공개된 텐슐랭 인증 리뷰가 없습니다. 첫 암행어사가 되어보세요!";
+        ? `인증 리뷰 ${stats.count}건${ratingText} (작성자 뱃지 클릭 시 전체 리뷰 조회)`
+        : "아직 공개된 영수증 인증 리뷰가 없습니다.";
 
       const listEl = document.getElementById("detailReviewList");
       if (stats.count === 0) {
@@ -492,16 +536,25 @@
           const parsed = parseRatingAndComment(r.comment);
           const stars = parsed.rating ? "★".repeat(parsed.rating) + "☆".repeat(5 - parsed.rating) + ` (${parsed.rating}점)` : "";
           return `
-            <div class="review-item">
+            <div class="review-item ${r.is_monthly_reviewer ? "featured" : ""}">
               <div class="review-top">
-                <span class="tag-revisit">${escapeHtml(r.revisit_tag)}</span>
-                <span>권한 ${escapeHtml(r.reviewer_code || "익명")} · ${escapeHtml(r.created_at || "")}</span>
+                <div>${renderAuthorBadgeHtml(r)}</div>
+                <span>${escapeHtml(r.created_at || "")}</span>
               </div>
               ${stars ? `<div class="review-rating">${stars}</div>` : ""}
               <div class="review-body">"${escapeHtml(parsed.oneLine)}"</div>
             </div>
           `;
         }).join("");
+
+        listEl.querySelectorAll("[data-nick]").forEach(badge => {
+          badge.addEventListener("click", e => {
+            e.stopPropagation();
+            const nick = badge.getAttribute("data-nick");
+            document.getElementById("detailModal").style.display = "none";
+            openReviewerProfileSearch(nick);
+          });
+        });
       }
       document.getElementById("detailModal").style.display = "flex";
     }
@@ -513,7 +566,7 @@
           <div class="rank-card">
             <div class="rank-info">
               <div class="rank-title">아직 집계된 이달의 TOP 10이 없습니다</div>
-              <div class="rank-reason">구글 시트의 Monthly_Top10 탭에 1~10위 데이터를 입력하면 이곳에 자동 표시됩니다.</div>
+              <div class="rank-reason">이달의 리뷰어(Y)로 선정된 작성자의 승인 리뷰가 등록되면 자동으로 집계됩니다.</div>
             </div>
           </div>
         `;
@@ -521,19 +574,16 @@
       }
 
       document.getElementById("top10Title").textContent = `${top10Data[0].month || "이달의"} 텐슐랭 TOP 10`;
-      container.innerHTML = top10Data.map(item => {
-        const stats = getPlaceStats(item.place_id);
-        return `
-          <div class="rank-card ${item.rank <= 3 ? "top3" : ""}" data-place-id="${item.place_id}">
-            <div class="rank-num">${item.rank}</div>
-            <div class="rank-info">
-              <div class="rank-title">${item.place_name} <span style="font-size:12px; color:#9ca3af; font-weight:500;">${item.category || ""}</span></div>
-              <div class="rank-reason">"${item.one_line_reason || "암행어사 추천 맛집"}"</div>
-              <div class="rank-meta">인증 리뷰 ${stats.count}개 · 재방문율 ${item.revisit_rate || (stats.revisitRate + "%")}</div>
-            </div>
+      container.innerHTML = top10Data.map(item => `
+        <div class="rank-card ${item.rank <= 3 ? "top3" : ""}" data-place-id="${item.place_id}">
+          <div class="rank-num">${item.rank}</div>
+          <div class="rank-info">
+            <div class="rank-title">${escapeHtml(item.place_name)} <span style="font-size:12px; color:#9ca3af; font-weight:500;">${escapeHtml(item.category || "")}</span></div>
+            <div class="rank-reason">"${escapeHtml(item.one_line_reason || "텐슐랭 리뷰어 선정 맛집")}"</div>
+            ${item.revisit_rate ? `<div class="rank-meta">${escapeHtml(item.revisit_rate)}</div>` : ""}
           </div>
-        `;
-      }).join("");
+        </div>
+      `).join("");
 
       container.querySelectorAll(".rank-card").forEach((el, idx) => {
         el.addEventListener("click", () => {
@@ -555,13 +605,92 @@
       });
     }
 
+    function renderReviewerChips() {
+      const chipContainer = document.getElementById("activeReviewerChips");
+      const uniqueNicks = Array.from(new Set(allReviews.map(r => r.reviewer_display || r.reviewer_code).filter(Boolean)));
+      chipContainer.innerHTML = uniqueNicks.map(nick =>
+        `<button type="button" class="nick-chip" data-chip-nick="${escapeHtml(nick)}">${escapeHtml(nick)}</button>`
+      ).join("");
+
+      chipContainer.querySelectorAll(".nick-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const nick = btn.getAttribute("data-chip-nick");
+          document.getElementById("reviewerSearchInput").value = nick;
+          renderReviewerSearch(nick);
+        });
+      });
+    }
+
+    function renderReviewerSearch(queryNick) {
+      const q = String(queryNick || "").trim().toLowerCase();
+      const summaryEl = document.getElementById("reviewerResultSummary");
+      const listEl = document.getElementById("reviewerReviewList");
+
+      if (!q) {
+        summaryEl.textContent = `전체 승인 리뷰 ${allReviews.length}건 (위 닉네임을 누르거나 검색해 보세요)`;
+        listEl.innerHTML = allReviews.map(r => buildReviewerHistoryCard(r)).join("");
+      } else {
+        const matched = allReviews.filter(r =>
+          String(r.reviewer_display || r.reviewer_code || "").toLowerCase().includes(q)
+        );
+        summaryEl.textContent = `"${queryNick}" 검색 결과: 총 ${matched.length}건`;
+        listEl.innerHTML = matched.length > 0
+          ? matched.map(r => buildReviewerHistoryCard(r)).join("")
+          : `<div class="review-item" style="color:#9ca3af; font-size:12px;">해당 닉네임으로 승인된 리뷰가 없습니다.</div>`;
+      }
+
+      listEl.querySelectorAll("[data-review-idx]").forEach(el => {
+        el.addEventListener("click", () => {
+          const reviewId = el.getAttribute("data-review-idx");
+          const item = allReviews.find(x => x.review_id === reviewId);
+          if (!item) return;
+          switchTab("map");
+          const pos = new kakao.maps.LatLng(item.lat, item.lng);
+          map.setCenter(pos);
+          map.setLevel(3);
+          openDetailModal({
+            id: item.place_id,
+            place_name: item.place_name,
+            category_name: item.category || "음식점",
+            road_address_name: item.address || "",
+            address_name: item.address || "",
+            x: item.lng,
+            y: item.lat
+          });
+        });
+      });
+    }
+
+    function buildReviewerHistoryCard(r) {
+      const parsed = parseRatingAndComment(r.comment);
+      const stars = parsed.rating ? "★".repeat(parsed.rating) + "☆".repeat(5 - parsed.rating) : "";
+      return `
+        <div class="review-item ${r.is_monthly_reviewer ? "featured" : ""}" style="cursor:pointer;" data-review-idx="${escapeHtml(r.review_id)}">
+          <div class="review-top">
+            <div><strong style="color:#fff; font-size:13px;">${escapeHtml(r.place_name)}</strong> · ${renderAuthorBadgeHtml(r)}</div>
+            <span>${escapeHtml(r.created_at || "")}</span>
+          </div>
+          ${stars ? `<div class="review-rating">${stars}</div>` : ""}
+          <div class="review-body">"${escapeHtml(parsed.oneLine)}"</div>
+        </div>
+      `;
+    }
+
+    function openReviewerProfileSearch(nickname) {
+      switchTab("reviewer");
+      document.getElementById("reviewerSearchInput").value = nickname;
+      renderReviewerSearch(nickname);
+    }
+
     function switchTab(tab) {
-      const isMap = tab === "map";
-      document.getElementById("tabMapBtn").classList.toggle("active", isMap);
-      document.getElementById("tabTopBtn").classList.toggle("active", !isMap);
-      document.getElementById("top10View").style.display = isMap ? "none" : "block";
-      document.getElementById("searchBarRow").style.display = isMap ? "flex" : "none";
-      document.getElementById("bottomPanel").style.display = isMap ? "block" : "none";
+      document.getElementById("tabMapBtn").classList.toggle("active", tab === "map");
+      document.getElementById("tabTopBtn").classList.toggle("active", tab === "top");
+      document.getElementById("tabReviewerBtn").classList.toggle("active", tab === "reviewer");
+
+      document.getElementById("top10View").style.display = tab === "top" ? "block" : "none";
+      document.getElementById("reviewerView").style.display = tab === "reviewer" ? "block" : "none";
+      document.getElementById("searchBarRow").style.display = tab === "map" ? "flex" : "none";
+      document.getElementById("bottomPanel").style.display = tab === "map" ? "block" : "none";
     }
 
     async function compressImageToBase64(file) {
@@ -588,7 +717,6 @@
       });
     }
 
-    // 별점 버튼 선택
     document.querySelectorAll(".star-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         selectedRating = Number(btn.dataset.star);
@@ -598,58 +726,60 @@
       });
     });
 
-    // 로그인 모달 제어
     document.getElementById("loginOpenBtn").addEventListener("click", () => {
-      const auth = getAuth();
-      document.getElementById("loginIdInput").value = auth ? auth.loginId : "";
-      refreshAuthUI();
+      const profile = getProfile();
+      document.getElementById("loginNickInput").value = profile ? profile.nickname : "";
+      document.getElementById("loginPinInput").value = profile ? profile.pin : "";
+      refreshProfileUI();
       document.getElementById("loginModal").style.display = "flex";
     });
     document.getElementById("closeLoginBtn").addEventListener("click", () => {
       document.getElementById("loginModal").style.display = "none";
     });
     document.getElementById("saveLoginBtn").addEventListener("click", () => {
-      const idVal = document.getElementById("loginIdInput").value.trim();
-      if (!idVal) {
-        alert("로그인할 아이디 또는 이메일을 입력해 주세요.");
+      const nick = document.getElementById("loginNickInput").value.trim();
+      const pin = document.getElementById("loginPinInput").value.trim();
+      if (!nick) {
+        alert("닉네임을 입력해 주세요.");
         return;
       }
-      const auth = setAuth(idVal, false);
-      alert(`로그인 완료! 랜덤 리뷰 권한 코드 [${auth.code}]가 발급되었습니다.`);
+      if (!/^\d{4}$/.test(pin)) {
+        alert("PIN 번호는 숫자 4자리로 입력해 주세요.");
+        return;
+      }
+      saveProfile(nick, pin);
+      alert(`${nick} 프로필로 로그인되었습니다.`);
       document.getElementById("loginModal").style.display = "none";
     });
     document.getElementById("logoutBtn").addEventListener("click", () => {
-      clearAuth();
-      document.getElementById("loginIdInput").value = "";
-    });
-    document.getElementById("rerollCodeBtn").addEventListener("click", () => {
-      let auth = getAuth();
-      if (!auth) {
-        auth = setAuth("암행어사", true);
-      } else {
-        auth = setAuth(auth.loginId, true);
-      }
-      alert(`새 랜덤 권한 코드 [${auth.code}]로 갱신되었습니다.`);
+      clearProfile();
+      document.getElementById("loginNickInput").value = "";
+      document.getElementById("loginPinInput").value = "";
     });
 
     document.getElementById("submitReviewBtn").addEventListener("click", async () => {
       if (!selectedPlace) return;
-      let auth = getAuth();
-      if (!auth) {
-        auth = setAuth("암행어사", true);
-      }
-
-      const revisitTag = document.getElementById("revisitTag").value;
+      const profile = getProfile();
+      const nickInput = document.getElementById("writeNickInput").value.trim();
+      const reviewerName = nickInput || (profile ? profile.nickname : "");
       const oneLine = document.getElementById("reviewComment").value.trim();
       const fileInput = document.getElementById("receiptFile");
 
+      if (!reviewerName) {
+        alert("닉네임을 입력하거나 상단 로그인 버튼을 눌러 프로필을 설정해 주세요.");
+        return;
+      }
       if (!oneLine) {
         alert("한줄평을 입력해 주세요.");
         return;
       }
       if (!fileInput.files || fileInput.files.length === 0) {
-        alert("실제 방문 증빙을 위해 영수증 또는 결제내역 사진을 첨부해 주세요.");
+        alert("영수증 또는 결제내역 사진을 첨부해 주세요.");
         return;
+      }
+
+      if (profile && profile.nickname !== reviewerName) {
+        saveProfile(reviewerName, profile.pin || "0000");
       }
 
       const btn = document.getElementById("submitReviewBtn");
@@ -668,8 +798,8 @@
           lat: selectedPlace.y,
           lng: selectedPlace.x,
           address: selectedPlace.road_address_name || selectedPlace.address_name || "",
-          reviewer_code: auth.code,
-          revisit_tag: revisitTag,
+          reviewer_code: reviewerName,
+          revisit_tag: "",
           comment: formattedComment,
           receipt_base64: base64,
           receipt_mime: "image/jpeg",
@@ -683,7 +813,7 @@
           body: JSON.stringify(payload)
         });
 
-        alert(`제출 완료! 권한 코드 [${auth.code}]로 접수되었습니다. 운영자 승인 후 지도에 반영됩니다.`);
+        alert("제출 완료! 영수증 인증 및 운영자 승인 후 지도에 반영됩니다.");
         document.getElementById("writeModal").style.display = "none";
         document.getElementById("reviewComment").value = "";
         fileInput.value = "";
@@ -703,18 +833,25 @@
 
     document.getElementById("tabMapBtn").addEventListener("click", () => switchTab("map"));
     document.getElementById("tabTopBtn").addEventListener("click", () => switchTab("top"));
+    document.getElementById("tabReviewerBtn").addEventListener("click", () => switchTab("reviewer"));
     document.getElementById("searchBtn").addEventListener("click", searchByKeyword);
     document.getElementById("hereBtn").addEventListener("click", searchNearbyFood);
     document.getElementById("searchInput").addEventListener("keydown", e => {
       if (e.key === "Enter") searchByKeyword();
     });
+    document.getElementById("reviewerSearchBtn").addEventListener("click", () => {
+      renderReviewerSearch(document.getElementById("reviewerSearchInput").value);
+    });
+    document.getElementById("reviewerSearchInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") renderReviewerSearch(document.getElementById("reviewerSearchInput").value);
+    });
     document.getElementById("closeDetailBtn").addEventListener("click", () => {
       document.getElementById("detailModal").style.display = "none";
     });
     document.getElementById("openWriteFromDetailBtn").addEventListener("click", () => {
-      refreshAuthUI();
+      refreshProfileUI();
       document.getElementById("detailModal").style.display = "none";
-      document.getElementById("writePlaceTitle").textContent = `${selectedPlace.place_name} · 리뷰 제출`;
+      document.getElementById("writePlaceTitle").textContent = `${selectedPlace.place_name} · 한줄평 제출`;
       document.getElementById("writeModal").style.display = "flex";
     });
     document.getElementById("closeWriteBtn").addEventListener("click", () => {
