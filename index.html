@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>텐슐랭 가이드 | 경상대 신뢰 리뷰 지도</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f1116; color: #f3f4f6; overflow: hidden;
+    }
+
+    /* 상단 헤더 & 탭 */
+    .topbar {
+      position: fixed; top: 12px; left: 12px; right: 12px; z-index: 25;
+      background: rgba(18, 22, 29, 0.94); backdrop-filter: blur(12px);
+      padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.1);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand { font-weight: 800; font-size: 16px; color: #fbbf24; letter-spacing: -0.4px; }
+    .brand span { font-size: 11px; color: #9ca3af; font-weight: 500; margin-left: 6px; }
+    .nav-tabs { display: flex; gap: 6px; }
+    .nav-tab {
+      padding: 6px 11px; border-radius: 8px; border: 1px solid #2d3545;
+      background: #181d27; color: #9ca3af; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .nav-tab.active { background: #fbbf24; color: #111827; border-color: #fbbf24; }
+
+    .search-row { display: flex; gap: 6px; }
+    .search-row input {
+      flex: 1; min-width: 120px; padding: 8px 11px; border-radius: 8px;
+      border: 1px solid #374151; background: #1a202c; color: #fff; font-size: 13px;
+    }
+    .btn {
+      padding: 8px 12px; border-radius: 8px; border: none; cursor: pointer;
+      font-weight: 700; font-size: 12px; white-space: nowrap;
+    }
+    .btn-primary { background: #fbbf24; color: #111827; }
+    .btn-secondary { background: #2d3545; color: #f3f4f6; }
+    .btn-outline { background: transparent; border: 1px solid #fbbf24; color: #fbbf24; }
+
+    #map { width: 100vw; height: 100vh; }
+
+    /* 하단 탐색 패널 */
+    .panel {
+      position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 20;
+      max-height: 38vh; overflow-y: auto;
+      background: rgba(18, 22, 29, 0.95); backdrop-filter: blur(12px);
+      border-radius: 14px; border: 1px solid rgba(255,255,255,0.12); padding: 14px;
+    }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .place-card {
+      padding: 11px; border-radius: 10px; background: #191f2a; margin-bottom: 8px;
+      border: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; gap: 10px;
+      cursor: pointer; transition: border-color 0.15s;
+    }
+    .place-card:hover { border-color: rgba(251, 191, 36, 0.45); }
+    .place-card.certified { border-color: rgba(251, 191, 36, 0.4); background: #1f232c; }
+    .place-name { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .place-sub { font-size: 12px; color: #9ca3af; margin-top: 3px; }
+    .badge-cert {
+      padding: 2px 7px; border-radius: 999px; background: rgba(251, 191, 36, 0.18);
+      color: #fbbf24; font-size: 11px; font-weight: 700;
+    }
+    .badge-count {
+      padding: 2px 7px; border-radius: 999px; background: #262f3f;
+      color: #d1d5db; font-size: 11px; font-weight: 600;
+    }
+    .card-actions { display: flex; flex-direction: column; justify-content: center; gap: 5px; }
+
+    /* 이달의 TOP 10 오버레이 뷰 */
+    .top10-view {
+      display: none; position: fixed; inset: 0; z-index: 22;
+      background: #0f1116; padding: 108px 14px 20px; overflow-y: auto;
+    }
+    .top10-container { max-width: 640px; margin: 0 auto; }
+    .top10-header { margin-bottom: 14px; }
+    .top10-header h2 { font-size: 19px; color: #fbbf24; margin-bottom: 4px; }
+    .top10-header p { font-size: 12px; color: #9ca3af; }
+    .rank-card {
+      display: flex; gap: 12px; align-items: center; padding: 13px; border-radius: 12px;
+      background: #181d27; border: 1px solid rgba(255,255,255,0.08); margin-bottom: 9px; cursor: pointer;
+    }
+    .rank-card:hover { border-color: #fbbf24; }
+    .rank-num {
+      width: 34px; height: 34px; border-radius: 10px; background: #262e3d; color: #fbbf24;
+      font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .rank-card.top3 .rank-num { background: #fbbf24; color: #111827; }
+    .rank-info { flex: 1; }
+    .rank-title { font-weight: 700; font-size: 15px; }
+    .rank-reason { font-size: 12px; color: #d1d5db; margin-top: 3px; }
+    .rank-meta { font-size: 11px; color: #fbbf24; margin-top: 4px; }
+
+    /* 모달 공통 */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 50;
+      background: rgba(0,0,0,0.75); align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal {
+      width: 100%; max-width: 450px; max-height: 85vh; overflow-y: auto;
+      background: #171b24; border-radius: 16px; padding: 18px;
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+    .modal h3 { font-size: 17px; color: #fbbf24; margin-bottom: 4px; }
+    .modal label { display: block; font-size: 12px; color: #d1d5db; margin: 11px 0 4px; font-weight: 600; }
+    .modal input, .modal select, .modal textarea {
+      width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid #374151;
+      background: #101319; color: #fff; font-size: 13px;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 15px; }
+
+    /* 상세 리뷰 아이템 */
+    .review-item {
+      padding: 11px; border-radius: 10px; background: #101319;
+      border: 1px solid rgba(255,255,255,0.07); margin-top: 9px;
+    }
+    .review-top { display: flex; justify-content: space-between; font-size: 11px; color: #9ca3af; margin-bottom: 5px; }
+    .tag-revisit { color: #fbbf24; font-weight: 700; }
+    .review-body { font-size: 13px; line-height: 1.5; color: #f3f4f6; }
+  </style>
+  <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=229c4c568ad76f7890e9dad4db354163&libraries=services&autoload=false"></script>
+</head>
+<body>
+  <div class="topbar">
+    <div class="top-row">
+      <div class="brand">텐슐랭 <span>경상대 신뢰 리뷰</span></div>
+      <div class="nav-tabs">
+        <button class="nav-tab active" id="tabMapBtn">지도 탐색</button>
+        <button class="nav-tab" id="tabTopBtn">이달의 TOP 10</button>
+      </div>
+    </div>
+    <div class="search-row" id="searchBarRow">
+      <input id="searchInput" type="text" placeholder="식당 이름 또는 메뉴 검색 (예: 국밥, 가좌동)" />
+      <button id="searchBtn" class="btn btn-primary">검색</button>
+      <button id="hereBtn" class="btn btn-secondary">현 지도 검색</button>
+    </div>
+  </div>
+
+  <div id="map"></div>
+
+  <div class="panel" id="bottomPanel">
+    <div class="panel-header">
+      <strong id="panelTitle" style="font-size:14px;">경상대 주변 식당</strong>
+      <span id="dbStatusText" style="font-size:11px; color:#9ca3af;">인증 데이터 불러오는 중...</span>
+    </div>
+    <div id="placeList">지도를 불러오는 중...</div>
+  </div>
+
+  <!-- 이달의 TOP 10 뷰 -->
+  <div class="top10-view" id="top10View">
+    <div class="top10-container">
+      <div class="top10-header">
+        <h2 id="top10Title">이달의 텐슐랭 TOP 10</h2>
+        <p>영수증 검증을 통과한 암행어사 리뷰 기반으로 매달 선정됩니다.</p>
+      </div>
+      <div id="top10List"></div>
+    </div>
+  </div>
+
+  <!-- 가게 상세 & 리뷰 보기 모달 -->
+  <div id="detailModal" class="modal-backdrop">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+        <div>
+          <h3 id="detailTitle">식당명</h3>
+          <div id="detailSub" style="font-size:12px; color:#9ca3af;">주소 · 카테고리</div>
+        </div>
+        <button class="btn btn-primary" id="openWriteFromDetailBtn">+ 리뷰 등록</button>
+      </div>
+      <div id="detailStats" style="margin-top:10px; font-size:12px; color:#fbbf24; font-weight:700;"></div>
+      <div id="detailReviewList" style="margin-top:8px;"></div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="closeDetailBtn">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 리뷰 & 영수증 제출 모달 -->
+  <div id="writeModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 id="writePlaceTitle">리뷰 및 방문 증빙 제출</h3>
+      <p style="font-size:12px; color:#9ca3af; line-height:1.45; margin-top:4px;">
+        영수증·결제내역은 운영자 확인 후 <b>내일 공개</b>됩니다. 카드번호·개인정보는 가리고 올려주세요.
+      </p>
+      <label>암행어사 코드</label>
+      <input id="reviewerCode" type="text" placeholder="예: GNU-01" />
+      <label>재방문 의사</label>
+      <select id="revisitTag">
+        <option value="내 돈 주고 다시 간다">내 돈 주고 다시 간다</option>
+        <option value="누가 사주면 간다">누가 사주면 간다</option>
+        <option value="두 번은 안 간다">두 번은 안 간다</option>
+      </select>
+      <label>솔직 리뷰</label>
+      <textarea id="reviewComment" rows="3" placeholder="맛, 양, 가격대, 혼밥 여부 등 솔직하게 남겨주세요"></textarea>
+      <label>영수증 또는 결제내역 사진 (필수)</label>
+      <input id="receiptFile" type="file" accept="image/*" />
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="closeWriteBtn">취소</button>
+        <button class="btn btn-primary" id="submitReviewBtn">제출(검수대기)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyS1cEe2iXDNDa-fNGqJQVN8XuBbh402X7hnAK0KXlXYVy4NxjHc3HvPnmM1eOLWJmvtg/exec";
+
+    const GNU_CENTER = { lat: 35.1538, lng: 128.0985 };
+    let map, ps, infowindow;
+    let markers = [];
+    let currentPlaces = [];
+    let selectedPlace = null;
+
+    let reviewsByPlace = {};
+    let top10Data = [];
+
+    kakao.maps.load(() => {
+      map = new kakao.maps.Map(document.getElementById("map"), {
+        center: new kakao.maps.LatLng(GNU_CENTER.lat, GNU_CENTER.lng),
+        level: 4
+      });
+      ps = new kakao.maps.services.Places(map);
+      infowindow = new kakao.maps.InfoWindow({ zIndex: 30 });
+
+      loadSheetData().finally(() => {
+        searchNearbyFood();
+      });
+    });
+
+    async function loadSheetData() {
+      const statusEl = document.getElementById("dbStatusText");
+      try {
+        const res = await fetch(APPS_SCRIPT_URL);
+        const json = await res.json();
+        if (json.ok) {
+          reviewsByPlace = {};
+          (json.reviews || []).forEach(r => {
+            if (!reviewsByPlace[r.place_id]) reviewsByPlace[r.place_id] = [];
+            reviewsByPlace[r.place_id].push(r);
+          });
+          top10Data = json.top10 || [];
+          const totalReviews = (json.reviews || []).length;
+          statusEl.textContent = `인증 리뷰 ${totalReviews}건 반영됨`;
+          renderTop10();
+        }
+      } catch (e) {
+        statusEl.textContent = "시트 연동 대기 중";
+        renderTop10();
+      }
+    }
+
+    function clearMarkers() {
+      markers.forEach(m => m.setMap(null));
+      markers = [];
+    }
+
+    function searchNearbyFood() {
+      clearMarkers();
+      const bounds = map.getBounds();
+      fetchPages("category", "FD6", { bounds }, [1, 2]);
+    }
+
+    function searchByKeyword() {
+      const q = document.getElementById("searchInput").value.trim();
+      if (!q) return searchNearbyFood();
+      clearMarkers();
+      fetchPages("keyword", q, { location: map.getCenter(), radius: 2500 }, [1, 2]);
+    }
+
+    function fetchPages(mode, query, options, pages) {
+      const collected = new Map();
+      let done = 0;
+      pages.forEach(page => {
+        const cb = (data, status) => {
+          if (status === kakao.maps.services.Status.OK) {
+            data.forEach(item => collected.set(item.id, item));
+          }
+          done++;
+          if (done === pages.length) {
+            currentPlaces = Array.from(collected.values());
+            renderPlaces(currentPlaces);
+          }
+        };
+        if (mode === "category") ps.categorySearch(query, cb, { ...options, page, size: 15 });
+        else ps.keywordSearch(query, cb, { ...options, page, size: 15 });
+      });
+    }
+
+    function getPlaceStats(placeId) {
+      const list = reviewsByPlace[placeId] || [];
+      const count = list.length;
+      if (count === 0) return { count: 0, revisitRate: 0, list };
+      const good = list.filter(r => r.revisit_tag === "내 돈 주고 다시 간다").length;
+      return { count, revisitRate: Math.round((good / count) * 100), list };
+    }
+
+    function renderPlaces(places) {
+      const listEl = document.getElementById("placeList");
+      listEl.innerHTML = "";
+      document.getElementById("panelTitle").textContent = `검색된 식당 ${places.length}곳`;
+
+      if (places.length === 0) {
+        listEl.innerHTML = `<div class="place-sub">검색 결과가 없습니다. 지도를 이동하거나 상호명으로 검색해 보세요.</div>`;
+        return;
+      }
+
+      const sorted = [...places].sort((a, b) => getPlaceStats(b.id).count - getPlaceStats(a.id).count);
+
+      sorted.forEach(place => {
+        const pos = new kakao.maps.LatLng(place.y, place.x);
+        const stats = getPlaceStats(place.id);
+        const isCert = stats.count > 0;
+
+        const marker = new kakao.maps.Marker({ map, position: pos, title: place.place_name });
+        kakao.maps.event.addListener(marker, "click", () => {
+          map.panTo(pos);
+          infowindow.setContent(`
+            <div style="padding:7px 10px; color:#111; font-size:12px; line-height:1.4;">
+              <strong>${place.place_name}</strong><br/>
+              ${isCert ? `<span style="color:#b45309; font-weight:700;">★ 텐슐랭 리뷰 ${stats.count}개 (재방문 ${stats.revisitRate}%)</span>` : `<span>미등록 식당</span>`}
+            </div>
+          `);
+          infowindow.open(map, marker);
+          openDetailModal(place);
+        });
+        markers.push(marker);
+
+        const card = document.createElement("div");
+        card.className = `place-card ${isCert ? "certified" : ""}`;
+        card.innerHTML = `
+          <div>
+            <div class="place-name">
+              ${place.place_name}
+              ${isCert ? `<span class="badge-cert">텐슐랭 인증</span>` : ""}
+              <span class="badge-count">리뷰 ${stats.count}개${isCert ? ` · 재방문 ${stats.revisitRate}%` : ""}</span>
+            </div>
+            <div class="place-sub">${place.category_name.split(">").pop().trim()} · ${place.road_address_name || place.address_name}</div>
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-outline">상세/리뷰</button>
+          </div>
+        `;
+        card.addEventListener("click", () => {
+          map.panTo(pos);
+          openDetailModal(place);
+        });
+        listEl.appendChild(card);
+      });
+    }
+
+    function openDetailModal(place) {
+      selectedPlace = place;
+      const stats = getPlaceStats(place.id);
+      document.getElementById("detailTitle").textContent = place.place_name;
+      document.getElementById("detailSub").textContent =
+        `${place.category_name.split(">").pop().trim()} · ${place.road_address_name || place.address_name}`;
+      document.getElementById("detailStats").textContent = stats.count > 0
+        ? `인증 리뷰 ${stats.count}건 · "내 돈 주고 다시 간다" 비율 ${stats.revisitRate}%`
+        : "아직 공개된 텐슐랭 인증 리뷰가 없습니다. 첫 암행어사가 되어보세요!";
+
+      const listEl = document.getElementById("detailReviewList");
+      if (stats.count === 0) {
+        listEl.innerHTML = `<div class="review-item" style="color:#9ca3af; font-size:12px;">등록된 리뷰가 없습니다.</div>`;
+      } else {
+        listEl.innerHTML = stats.list.map(r => `
+          <div class="review-item">
+            <div class="review-top">
+              <span class="tag-revisit">${r.revisit_tag}</span>
+              <span>암행어사 ${r.reviewer_code || "익명"} · ${r.created_at || ""}</span>
+            </div>
+            <div class="review-body">${escapeHtml(r.comment)}</div>
+          </div>
+        `).join("");
+      }
+      document.getElementById("detailModal").style.display = "flex";
+    }
+
+    function renderTop10() {
+      const container = document.getElementById("top10List");
+      if (!top10Data || top10Data.length === 0) {
+        container.innerHTML = `
+          <div class="rank-card">
+            <div class="rank-info">
+              <div class="rank-title">아직 집계된 이달의 TOP 10이 없습니다</div>
+              <div class="rank-reason">구글 시트의 Monthly_Top10 탭에 1~10위 데이터를 입력하면 이곳에 자동 표시됩니다.</div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      document.getElementById("top10Title").textContent = `${top10Data[0].month || "이달의"} 텐슐랭 TOP 10`;
+      container.innerHTML = top10Data.map(item => {
+        const stats = getPlaceStats(item.place_id);
+        return `
+          <div class="rank-card ${item.rank <= 3 ? "top3" : ""}" data-place-id="${item.place_id}">
+            <div class="rank-num">${item.rank}</div>
+            <div class="rank-info">
+              <div class="rank-title">${item.place_name} <span style="font-size:12px; color:#9ca3af; font-weight:500;">${item.category || ""}</span></div>
+              <div class="rank-reason">"${item.one_line_reason || "암행어사 추천 맛집"}"</div>
+              <div class="rank-meta">인증 리뷰 ${stats.count}개 · 재방문율 ${item.revisit_rate || (stats.revisitRate + "%")}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".rank-card").forEach((el, idx) => {
+        el.addEventListener("click", () => {
+          const item = top10Data[idx];
+          switchTab("map");
+          const pos = new kakao.maps.LatLng(item.lat, item.lng);
+          map.setCenter(pos);
+          map.setLevel(3);
+          openDetailModal({
+            id: item.place_id,
+            place_name: item.place_name,
+            category_name: item.category || "음식점",
+            road_address_name: "",
+            address_name: "",
+            x: item.lng,
+            y: item.lat
+          });
+        });
+      });
+    }
+
+    function switchTab(tab) {
+      const isMap = tab === "map";
+      document.getElementById("tabMapBtn").classList.toggle("active", isMap);
+      document.getElementById("tabTopBtn").classList.toggle("active", !isMap);
+      document.getElementById("top10View").style.display = isMap ? "none" : "block";
+      document.getElementById("searchBarRow").style.display = isMap ? "flex" : "none";
+      document.getElementById("bottomPanel").style.display = isMap ? "block" : "none";
+    }
+
+    async function compressImageToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 1200;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+            resolve(dataUrl.split(",")[1]);
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("submitReviewBtn").addEventListener("click", async () => {
+      if (!selectedPlace) return;
+      const reviewerCode = document.getElementById("reviewerCode").value.trim();
+      const revisitTag = document.getElementById("revisitTag").value;
+      const comment = document.getElementById("reviewComment").value.trim();
+      const fileInput = document.getElementById("receiptFile");
+
+      if (!reviewerCode || !comment) {
+        alert("암행어사 코드와 리뷰 내용을 입력해 주세요.");
+        return;
+      }
+      if (!fileInput.files || fileInput.files.length === 0) {
+        alert("실제 방문 증빙을 위해 영수증 또는 결제내역 사진을 첨부해 주세요.");
+        return;
+      }
+
+      const btn = document.getElementById("submitReviewBtn");
+      btn.disabled = true;
+      btn.textContent = "전송 중...";
+
+      try {
+        const file = fileInput.files[0];
+        const base64 = await compressImageToBase64(file);
+        const payload = {
+          place_id: selectedPlace.id,
+          place_name: selectedPlace.place_name,
+          category: (selectedPlace.category_name || "").split(">").pop().trim(),
+          lat: selectedPlace.y,
+          lng: selectedPlace.x,
+          address: selectedPlace.road_address_name || selectedPlace.address_name || "",
+          reviewer_code: reviewerCode,
+          revisit_tag: revisitTag,
+          comment: comment,
+          receipt_base64: base64,
+          receipt_mime: "image/jpeg",
+          receipt_filename: `${selectedPlace.place_name}_${Date.now()}.jpg`
+        };
+
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+
+        if (json.ok) {
+          alert(`제출 완료! 운영자 영수증 확인 후 ${json.publish_date}에 공개됩니다.`);
+          document.getElementById("writeModal").style.display = "none";
+          document.getElementById("reviewComment").value = "";
+          fileInput.value = "";
+        } else {
+          alert("제출 실패: " + (json.error || "알 수 없는 오류"));
+        }
+      } catch (err) {
+        alert("전송 중 오류가 발생했습니다: " + err);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "제출(검수대기)";
+      }
+    });
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    document.getElementById("tabMapBtn").addEventListener("click", () => switchTab("map"));
+    document.getElementById("tabTopBtn").addEventListener("click", () => switchTab("top"));
+    document.getElementById("searchBtn").addEventListener("click", searchByKeyword);
+    document.getElementById("hereBtn").addEventListener("click", searchNearbyFood);
+    document.getElementById("searchInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") searchByKeyword();
+    });
+    document.getElementById("closeDetailBtn").addEventListener("click", () => {
+      document.getElementById("detailModal").style.display = "none";
+    });
+    document.getElementById("openWriteFromDetailBtn").addEventListener("click", () => {
+      document.getElementById("detailModal").style.display = "none";
+      document.getElementById("writePlaceTitle").textContent = `${selectedPlace.place_name} · 리뷰 제출`;
+      document.getElementById("writeModal").style.display = "flex";
+    });
+    document.getElementById("closeWriteBtn").addEventListener("click", () => {
+      document.getElementById("writeModal").style.display = "none";
+    });
+  </script>
+</body>
+</html>
