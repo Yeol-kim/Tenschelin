@@ -18,10 +18,10 @@
       padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.1);
       display: flex; flex-direction: column; gap: 8px;
     }
-    .top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .brand { font-weight: 800; font-size: 16px; color: #fbbf24; letter-spacing: -0.4px; }
     .brand span { font-size: 11px; color: #9ca3af; font-weight: 500; margin-left: 6px; }
-    .nav-tabs { display: flex; gap: 6px; }
+    .nav-tabs { display: flex; gap: 6px; align-items: center; }
     .nav-tab {
       padding: 6px 11px; border-radius: 8px; border: 1px solid #2d3545;
       background: #181d27; color: #9ca3af; font-size: 12px; font-weight: 700; cursor: pointer;
@@ -50,7 +50,7 @@
       background: rgba(18, 22, 29, 0.95); backdrop-filter: blur(12px);
       border-radius: 14px; border: 1px solid rgba(255,255,255,0.12); padding: 14px;
     }
-    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
     .place-card {
       padding: 11px; border-radius: 10px; background: #191f2a; margin-bottom: 8px;
       border: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; gap: 10px;
@@ -106,18 +106,36 @@
     }
     .modal h3 { font-size: 17px; color: #fbbf24; margin-bottom: 4px; }
     .modal label { display: block; font-size: 12px; color: #d1d5db; margin: 11px 0 4px; font-weight: 600; }
-    .modal input, .modal select, .modal textarea {
+    .modal input, .modal select {
       width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid #374151;
       background: #101319; color: #fff; font-size: 13px;
     }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 15px; }
+
+    /* 별점 선택 UI */
+    .star-picker { display: flex; gap: 6px; margin-top: 4px; }
+    .star-btn {
+      flex: 1; padding: 8px 0; border-radius: 8px; border: 1px solid #374151;
+      background: #101319; color: #9ca3af; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .star-btn.active {
+      background: rgba(251, 191, 36, 0.18); border-color: #fbbf24; color: #fbbf24;
+    }
+
+    /* 로그인/권한 박스 */
+    .auth-box {
+      padding: 10px 12px; border-radius: 10px; background: #101319;
+      border: 1px solid rgba(251, 191, 36, 0.25); font-size: 12px; margin-top: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
 
     /* 상세 리뷰 아이템 */
     .review-item {
       padding: 11px; border-radius: 10px; background: #101319;
       border: 1px solid rgba(255,255,255,0.07); margin-top: 9px;
     }
-    .review-top { display: flex; justify-content: space-between; font-size: 11px; color: #9ca3af; margin-bottom: 5px; }
+    .review-top { display: flex; justify-content: space-between; font-size: 11px; color: #9ca3af; margin-bottom: 5px; gap: 6px; flex-wrap: wrap; }
+    .review-rating { color: #fbbf24; font-weight: 800; font-size: 13px; margin-bottom: 4px; }
     .tag-revisit { color: #fbbf24; font-weight: 700; }
     .review-body { font-size: 13px; line-height: 1.5; color: #f3f4f6; }
   </style>
@@ -130,6 +148,7 @@
       <div class="nav-tabs">
         <button class="nav-tab active" id="tabMapBtn">지도 탐색</button>
         <button class="nav-tab" id="tabTopBtn">이달의 TOP 10</button>
+        <button class="btn btn-outline" id="loginOpenBtn" style="padding:5px 9px; font-size:11px;">로그인</button>
       </div>
     </div>
     <div class="search-row" id="searchBarRow">
@@ -160,6 +179,26 @@
     </div>
   </div>
 
+  <!-- 로그인 & 랜덤 리뷰 권한 발급 모달 -->
+  <div id="loginModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>암행어사 로그인 및 리뷰 권한</h3>
+      <p style="font-size:12px; color:#9ca3af; line-height:1.45; margin-top:4px;">
+        로그인하면 랜덤 암행어사 코드가 발급되어 리뷰 작성 권한이 부여됩니다.
+      </p>
+      <label>아이디 또는 이메일 (로그인용)</label>
+      <input id="loginIdInput" type="text" placeholder="예: gnu_foodie@gmail.com 또는 학번/닉네임" />
+      <div class="auth-box" id="currentAuthBox">
+        <span id="currentAuthText" style="color:#9ca3af;">현재 비로그인 상태 (리뷰 작성 시 자동 로그인됨)</span>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="logoutBtn" style="display:none;">로그아웃</button>
+        <button class="btn btn-secondary" id="closeLoginBtn">닫기</button>
+        <button class="btn btn-primary" id="saveLoginBtn">로그인 및 코드 발급</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 가게 상세 & 리뷰 보기 모달 -->
   <div id="detailModal" class="modal-backdrop">
     <div class="modal">
@@ -183,20 +222,39 @@
     <div class="modal">
       <h3 id="writePlaceTitle">리뷰 및 방문 증빙 제출</h3>
       <p style="font-size:12px; color:#9ca3af; line-height:1.45; margin-top:4px;">
-        영수증·결제내역은 운영자 확인 후 <b>내일 공개</b>됩니다. 카드번호·개인정보는 가리고 올려주세요.
+        영수증·결제내역은 운영자 확인 후 <b>승인 시 공개</b>됩니다. 카드번호·개인정보는 가리고 올려주세요.
       </p>
-      <label>암행어사 코드</label>
-      <input id="reviewerCode" type="text" placeholder="예: GNU-01" />
+
+      <div class="auth-box">
+        <div>
+          <div style="color:#9ca3af; font-size:11px;">발급된 랜덤 리뷰 권한 코드</div>
+          <strong id="assignedCodeBadge" style="color:#fbbf24; font-size:13px;">미발급</strong>
+        </div>
+        <button class="btn btn-secondary" id="rerollCodeBtn" type="button" style="padding:5px 8px; font-size:11px;">코드 재발급</button>
+      </div>
+
+      <label>별점 (1~5점)</label>
+      <div class="star-picker" id="starPicker">
+        <button type="button" class="star-btn" data-star="1">★ 1</button>
+        <button type="button" class="star-btn" data-star="2">★ 2</button>
+        <button type="button" class="star-btn" data-star="3">★ 3</button>
+        <button type="button" class="star-btn" data-star="4">★ 4</button>
+        <button type="button" class="star-btn active" data-star="5">★ 5</button>
+      </div>
+
       <label>재방문 의사</label>
       <select id="revisitTag">
         <option value="내 돈 주고 다시 간다">내 돈 주고 다시 간다</option>
         <option value="누가 사주면 간다">누가 사주면 간다</option>
         <option value="두 번은 안 간다">두 번은 안 간다</option>
       </select>
-      <label>솔직 리뷰</label>
-      <textarea id="reviewComment" rows="3" placeholder="맛, 양, 가격대, 혼밥 여부 등 솔직하게 남겨주세요"></textarea>
+
+      <label>한줄평</label>
+      <input id="reviewComment" type="text" maxlength="120" placeholder="핵심만 한 줄로 남겨주세요 (예: 국물 진하고 고기 양 넉넉함)" />
+
       <label>영수증 또는 결제내역 사진 (필수)</label>
       <input id="receiptFile" type="file" accept="image/*" />
+
       <div class="modal-actions">
         <button class="btn btn-secondary" id="closeWriteBtn">취소</button>
         <button class="btn btn-primary" id="submitReviewBtn">제출(검수대기)</button>
@@ -206,17 +264,77 @@
 
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyS1cEe2iXDNDa-fNGqJQVN8XuBbh402X7hnAK0KXlXYVy4NxjHc3HvPnmM1eOLWJmvtg/exec";
+    const AUTH_STORAGE_KEY = "tenschelin_reviewer_auth_v1";
 
     const GNU_CENTER = { lat: 35.1538, lng: 128.0985 };
     let map, ps, infowindow;
     let markers = [];
     let currentPlaces = [];
     let selectedPlace = null;
+    let selectedRating = 5;
 
     let reviewsByPlace = {};
     let top10Data = [];
 
+    function generateRandomCode() {
+      const num = Math.floor(1000 + Math.random() * 9000);
+      return `GNU-${num}`;
+    }
+
+    function getAuth() {
+      try {
+        const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function setAuth(loginId, forceNewCode = false) {
+      const existing = getAuth();
+      const code = (!forceNewCode && existing && existing.code) ? existing.code : generateRandomCode();
+      const auth = { loginId: loginId.trim(), code };
+      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(auth));
+      refreshAuthUI();
+      return auth;
+    }
+
+    function clearAuth() {
+      localStorage.removeItem(AUTH_STORAGE_KEY);
+      refreshAuthUI();
+    }
+
+    function refreshAuthUI() {
+      const auth = getAuth();
+      const loginBtn = document.getElementById("loginOpenBtn");
+      const authText = document.getElementById("currentAuthText");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const codeBadge = document.getElementById("assignedCodeBadge");
+
+      if (auth && auth.code) {
+        loginBtn.textContent = auth.code;
+        authText.innerHTML = `로그인 계정: <b>${escapeHtml(auth.loginId)}</b><br/>권한 코드: <b style="color:#fbbf24;">${auth.code}</b>`;
+        logoutBtn.style.display = "inline-block";
+        codeBadge.textContent = `${auth.code} (${auth.loginId})`;
+      } else {
+        loginBtn.textContent = "로그인";
+        authText.textContent = "현재 비로그인 상태 (리뷰 작성 시 랜덤 코드가 자동 발급됩니다)";
+        logoutBtn.style.display = "none";
+        codeBadge.textContent = "제출 시 랜덤 코드 자동 발급";
+      }
+    }
+
+    function parseRatingAndComment(rawComment) {
+      const text = String(rawComment || "").trim();
+      const match = text.match(/^\[★([1-5])\]\s*(.*)$/);
+      if (match) {
+        return { rating: Number(match[1]), oneLine: match[2] || text };
+      }
+      return { rating: null, oneLine: text };
+    }
+
     kakao.maps.load(() => {
+      refreshAuthUI();
       map = new kakao.maps.Map(document.getElementById("map"), {
         center: new kakao.maps.LatLng(GNU_CENTER.lat, GNU_CENTER.lng),
         level: 4
@@ -291,9 +409,13 @@
     function getPlaceStats(placeId) {
       const list = reviewsByPlace[placeId] || [];
       const count = list.length;
-      if (count === 0) return { count: 0, revisitRate: 0, list };
+      if (count === 0) return { count: 0, revisitRate: 0, avgRating: null, list };
       const good = list.filter(r => r.revisit_tag === "내 돈 주고 다시 간다").length;
-      return { count, revisitRate: Math.round((good / count) * 100), list };
+      const ratings = list.map(r => parseRatingAndComment(r.comment).rating).filter(n => n !== null);
+      const avgRating = ratings.length > 0
+        ? (ratings.reduce((a, b) => a + b, 0) / ratings.length).toFixed(1)
+        : null;
+      return { count, revisitRate: Math.round((good / count) * 100), avgRating, list };
     }
 
     function renderPlaces(places) {
@@ -312,6 +434,7 @@
         const pos = new kakao.maps.LatLng(place.y, place.x);
         const stats = getPlaceStats(place.id);
         const isCert = stats.count > 0;
+        const ratingBadge = stats.avgRating ? ` · ★ ${stats.avgRating}` : "";
 
         const marker = new kakao.maps.Marker({ map, position: pos, title: place.place_name });
         kakao.maps.event.addListener(marker, "click", () => {
@@ -319,7 +442,7 @@
           infowindow.setContent(`
             <div style="padding:7px 10px; color:#111; font-size:12px; line-height:1.4;">
               <strong>${place.place_name}</strong><br/>
-              ${isCert ? `<span style="color:#b45309; font-weight:700;">★ 텐슐랭 리뷰 ${stats.count}개 (재방문 ${stats.revisitRate}%)</span>` : `<span>미등록 식당</span>`}
+              ${isCert ? `<span style="color:#b45309; font-weight:700;">★ 텐슐랭 리뷰 ${stats.count}개${ratingBadge} (재방문 ${stats.revisitRate}%)</span>` : `<span>미등록 식당</span>`}
             </div>
           `);
           infowindow.open(map, marker);
@@ -333,7 +456,7 @@
           <div>
             <div class="place-name">
               ${place.place_name}
-              ${isCert ? `<span class="badge-cert">텐슐랭 인증</span>` : ""}
+              ${isCert ? `<span class="badge-cert">텐슐랭 인증${ratingBadge}</span>` : ""}
               <span class="badge-count">리뷰 ${stats.count}개${isCert ? ` · 재방문 ${stats.revisitRate}%` : ""}</span>
             </div>
             <div class="place-sub">${place.category_name.split(">").pop().trim()} · ${place.road_address_name || place.address_name}</div>
@@ -353,26 +476,32 @@
     function openDetailModal(place) {
       selectedPlace = place;
       const stats = getPlaceStats(place.id);
+      const ratingText = stats.avgRating ? ` · 평균 별점 ★ ${stats.avgRating}/5` : "";
       document.getElementById("detailTitle").textContent = place.place_name;
       document.getElementById("detailSub").textContent =
         `${place.category_name.split(">").pop().trim()} · ${place.road_address_name || place.address_name}`;
       document.getElementById("detailStats").textContent = stats.count > 0
-        ? `인증 리뷰 ${stats.count}건 · "내 돈 주고 다시 간다" 비율 ${stats.revisitRate}%`
+        ? `인증 리뷰 ${stats.count}건${ratingText} · "내 돈 주고 다시 간다" ${stats.revisitRate}%`
         : "아직 공개된 텐슐랭 인증 리뷰가 없습니다. 첫 암행어사가 되어보세요!";
 
       const listEl = document.getElementById("detailReviewList");
       if (stats.count === 0) {
-        listEl.innerHTML = `<div class="review-item" style="color:#9ca3af; font-size:12px;">등록된 리뷰가 없습니다.</div>`;
+        listEl.innerHTML = `<div class="review-item" style="color:#9ca3af; font-size:12px;">등록된 한줄평이 없습니다.</div>`;
       } else {
-        listEl.innerHTML = stats.list.map(r => `
-          <div class="review-item">
-            <div class="review-top">
-              <span class="tag-revisit">${r.revisit_tag}</span>
-              <span>암행어사 ${r.reviewer_code || "익명"} · ${r.created_at || ""}</span>
+        listEl.innerHTML = stats.list.map(r => {
+          const parsed = parseRatingAndComment(r.comment);
+          const stars = parsed.rating ? "★".repeat(parsed.rating) + "☆".repeat(5 - parsed.rating) + ` (${parsed.rating}점)` : "";
+          return `
+            <div class="review-item">
+              <div class="review-top">
+                <span class="tag-revisit">${escapeHtml(r.revisit_tag)}</span>
+                <span>권한 ${escapeHtml(r.reviewer_code || "익명")} · ${escapeHtml(r.created_at || "")}</span>
+              </div>
+              ${stars ? `<div class="review-rating">${stars}</div>` : ""}
+              <div class="review-body">"${escapeHtml(parsed.oneLine)}"</div>
             </div>
-            <div class="review-body">${escapeHtml(r.comment)}</div>
-          </div>
-        `).join("");
+          `;
+        }).join("");
       }
       document.getElementById("detailModal").style.display = "flex";
     }
@@ -459,15 +588,63 @@
       });
     }
 
+    // 별점 버튼 선택
+    document.querySelectorAll(".star-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedRating = Number(btn.dataset.star);
+        document.querySelectorAll(".star-btn").forEach(b => {
+          b.classList.toggle("active", Number(b.dataset.star) === selectedRating);
+        });
+      });
+    });
+
+    // 로그인 모달 제어
+    document.getElementById("loginOpenBtn").addEventListener("click", () => {
+      const auth = getAuth();
+      document.getElementById("loginIdInput").value = auth ? auth.loginId : "";
+      refreshAuthUI();
+      document.getElementById("loginModal").style.display = "flex";
+    });
+    document.getElementById("closeLoginBtn").addEventListener("click", () => {
+      document.getElementById("loginModal").style.display = "none";
+    });
+    document.getElementById("saveLoginBtn").addEventListener("click", () => {
+      const idVal = document.getElementById("loginIdInput").value.trim();
+      if (!idVal) {
+        alert("로그인할 아이디 또는 이메일을 입력해 주세요.");
+        return;
+      }
+      const auth = setAuth(idVal, false);
+      alert(`로그인 완료! 랜덤 리뷰 권한 코드 [${auth.code}]가 발급되었습니다.`);
+      document.getElementById("loginModal").style.display = "none";
+    });
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      clearAuth();
+      document.getElementById("loginIdInput").value = "";
+    });
+    document.getElementById("rerollCodeBtn").addEventListener("click", () => {
+      let auth = getAuth();
+      if (!auth) {
+        auth = setAuth("암행어사", true);
+      } else {
+        auth = setAuth(auth.loginId, true);
+      }
+      alert(`새 랜덤 권한 코드 [${auth.code}]로 갱신되었습니다.`);
+    });
+
     document.getElementById("submitReviewBtn").addEventListener("click", async () => {
       if (!selectedPlace) return;
-      const reviewerCode = document.getElementById("reviewerCode").value.trim();
+      let auth = getAuth();
+      if (!auth) {
+        auth = setAuth("암행어사", true);
+      }
+
       const revisitTag = document.getElementById("revisitTag").value;
-      const comment = document.getElementById("reviewComment").value.trim();
+      const oneLine = document.getElementById("reviewComment").value.trim();
       const fileInput = document.getElementById("receiptFile");
 
-      if (!reviewerCode || !comment) {
-        alert("암행어사 코드와 리뷰 내용을 입력해 주세요.");
+      if (!oneLine) {
+        alert("한줄평을 입력해 주세요.");
         return;
       }
       if (!fileInput.files || fileInput.files.length === 0) {
@@ -482,6 +659,8 @@
       try {
         const file = fileInput.files[0];
         const base64 = await compressImageToBase64(file);
+        const formattedComment = `[★${selectedRating}] ${oneLine}`;
+
         const payload = {
           place_id: selectedPlace.id,
           place_name: selectedPlace.place_name,
@@ -489,28 +668,25 @@
           lat: selectedPlace.y,
           lng: selectedPlace.x,
           address: selectedPlace.road_address_name || selectedPlace.address_name || "",
-          reviewer_code: reviewerCode,
+          reviewer_code: auth.code,
           revisit_tag: revisitTag,
-          comment: comment,
+          comment: formattedComment,
           receipt_base64: base64,
           receipt_mime: "image/jpeg",
           receipt_filename: `${selectedPlace.place_name}_${Date.now()}.jpg`
         };
 
-        const res = await fetch(APPS_SCRIPT_URL, {
+        await fetch(APPS_SCRIPT_URL, {
           method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
-        const json = await res.json();
 
-        if (json.ok) {
-          alert(`제출 완료! 운영자 영수증 확인 후 ${json.publish_date}에 공개됩니다.`);
-          document.getElementById("writeModal").style.display = "none";
-          document.getElementById("reviewComment").value = "";
-          fileInput.value = "";
-        } else {
-          alert("제출 실패: " + (json.error || "알 수 없는 오류"));
-        }
+        alert(`제출 완료! 권한 코드 [${auth.code}]로 접수되었습니다. 운영자 승인 후 지도에 반영됩니다.`);
+        document.getElementById("writeModal").style.display = "none";
+        document.getElementById("reviewComment").value = "";
+        fileInput.value = "";
       } catch (err) {
         alert("전송 중 오류가 발생했습니다: " + err);
       } finally {
@@ -536,6 +712,7 @@
       document.getElementById("detailModal").style.display = "none";
     });
     document.getElementById("openWriteFromDetailBtn").addEventListener("click", () => {
+      refreshAuthUI();
       document.getElementById("detailModal").style.display = "none";
       document.getElementById("writePlaceTitle").textContent = `${selectedPlace.place_name} · 리뷰 제출`;
       document.getElementById("writeModal").style.display = "flex";
