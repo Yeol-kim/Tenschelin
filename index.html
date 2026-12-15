@@ -11,7 +11,7 @@
       background: #0f1116; color: #f3f4f6; overflow: hidden;
     }
 
-    /* 첫 진입 전체화면 로그인 게이트 (모션로그 스타일) */
+    /* 첫 진입 전체화면 로그인 게이트 */
     .login-gate {
       position: fixed; inset: 0; z-index: 100;
       background: radial-gradient(circle at top, #1b2232 0%, #0b0d12 75%);
@@ -156,12 +156,12 @@
       border: 1px solid rgba(255,255,255,0.14);
     }
     .modal h3 { font-size: 17px; color: #fbbf24; margin-bottom: 4px; }
-    .modal label { display: block; font-size: 12px; color: #d1d5db; margin: 11px 0 4px; font-weight: 600; }
+    .modal label { display: block; font-size: 12px; color: #d1d5db; margin: 12px 0 5px; font-weight: 600; }
     .modal input {
       width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid #374151;
       background: #101319; color: #fff; font-size: 13px;
     }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 15px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 
     .star-picker { display: flex; gap: 6px; margin-top: 4px; }
     .star-btn {
@@ -170,12 +170,6 @@
     }
     .star-btn.active {
       background: rgba(251, 191, 36, 0.18); border-color: #fbbf24; color: #fbbf24;
-    }
-
-    .locked-author-box {
-      padding: 9px 12px; border-radius: 8px; background: #101319;
-      border: 1px solid rgba(251, 191, 36, 0.3); font-size: 13px; color: #fbbf24;
-      font-weight: 700; margin-top: 8px; display: flex; justify-content: space-between; align-items: center;
     }
 
     .review-item {
@@ -201,7 +195,7 @@
       <input id="gatePinInput" type="password" inputmode="numeric" maxlength="4" placeholder="4자리 숫자 (예: 1234)" />
       <button class="btn btn-primary" id="gateLoginBtn" style="width:100%; margin-top:16px; padding:11px; font-size:14px;">로그인하고 시작하기</button>
       <div class="login-hint">
-        • 처음 입력하는 닉네임은 자동으로 리뷰어 명단에 등록됩니다.<br/>
+        • 처음 로그인하면 이후 리뷰 작성 시 닉네임이 자동 적용됩니다.<br/>
         • 한 번 로그인하면 이 기기에서 자동 로그인됩니다.
       </div>
     </div>
@@ -280,18 +274,13 @@
     </div>
   </div>
 
-  <!-- 리뷰 & 영수증 제출 모달 (작성자 닉네임 고정, 코드 입력 제거) -->
+  <!-- 리뷰 & 영수증 제출 모달 (별점 · 한줄평 · 영수증만 입력) -->
   <div id="writeModal" class="modal-backdrop">
     <div class="modal">
       <h3 id="writePlaceTitle">한줄평 및 영수증 제출</h3>
       <p style="font-size:12px; color:#9ca3af; line-height:1.45; margin-top:4px;">
         영수증·결제내역 인증 후 운영자 승인 시 공개됩니다. 카드번호·개인정보는 가리고 올려주세요.
       </p>
-
-      <div class="locked-author-box">
-        <span>작성자: <span id="lockedNicknameText">-</span></span>
-        <span style="font-size:11px; color:#9ca3af; font-weight:500;">로그인 계정 고정</span>
-      </div>
 
       <label>별점 (1~5점)</label>
       <div class="star-picker" id="starPicker">
@@ -355,15 +344,12 @@
       const profile = getProfile();
       const gate = document.getElementById("loginGate");
       const logoutBtn = document.getElementById("logoutBtn");
-      const lockedText = document.getElementById("lockedNicknameText");
 
       if (profile && profile.nickname) {
         gate.style.display = "none";
         logoutBtn.textContent = `${profile.nickname} · 로그아웃`;
-        lockedText.textContent = profile.nickname;
       } else {
         gate.style.display = "flex";
-        lockedText.textContent = "-";
       }
     }
 
@@ -778,7 +764,7 @@
       document.getElementById("gatePinInput").value = "";
     });
 
-    // 리뷰 제출 (로그인한 닉네임으로 고정 전송)
+    // 리뷰 제출 (로그인한 닉네임 자동 전송)
     document.getElementById("submitReviewBtn").addEventListener("click", async () => {
       if (!selectedPlace) return;
       const profile = getProfile();
@@ -832,7 +818,7 @@
           body: JSON.stringify(payload)
         });
 
-        alert(`제출 완료! [${profile.nickname}] 계정으로 접수되었으며 운영자 승인 후 반영됩니다.`);
+        alert("제출 완료! 영수증 인증 및 운영자 승인 후 지도에 반영됩니다.");
         document.getElementById("writeModal").style.display = "none";
         document.getElementById("reviewComment").value = "";
         fileInput.value = "";
@@ -873,7 +859,6 @@
         applyAuthGateState();
         return;
       }
-      document.getElementById("lockedNicknameText").textContent = profile.nickname;
       document.getElementById("detailModal").style.display = "none";
       document.getElementById("writePlaceTitle").textContent = `${selectedPlace.place_name} · 한줄평 제출`;
       document.getElementById("writeModal").style.display = "flex";
